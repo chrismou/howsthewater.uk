@@ -22,36 +22,17 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property float $latitude
  * @property float $longitude
- * @property string|null $gauge_reference EA flood monitoring station reference for the lake level
+ * @property string|null $gauge_reference
  * @property int|null $gauge_station_id
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
  * @property int|null $rainfall_station_id
  * @property Carbon|null $rain_gauges_searched_at
- * @property-read Collection<int, \App\Models\BathingWater> $bathingWaters
- * @property-read int|null $bathing_waters_count
- * @property-read \App\Models\GaugeStation|null $gaugeStation
- * @property-read \App\Models\RainfallStation|null $rainfallStation
- * @property-read \App\Models\Region $region
- * @property-read \App\Models\ShareImage|null $shareImage
- * @method static \Database\Factories\LakeFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereDescription($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereGaugeReference($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereGaugeStationId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereLatitude($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereLongitude($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereRainGaugesSearchedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereRainfallStationId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereRegionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereSlug($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Lake whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read RainfallStation|null $rainfallStation
+ * @property-read Region $region
+ * @property-read GaugeStation|null $gaugeStation
+ * @property-read Collection<int, BathingWater> $bathingWaters
+ * @property-read ShareImage|null $shareImage
  */
 class Lake extends Model
 {

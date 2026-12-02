@@ -19,30 +19,13 @@ use InvalidArgumentException;
  * @property int $id
  * @property string $name
  * @property string $slug
- * @property array<array-key, mixed>|null $overflow_feeds Keys of services.stream.feeds that cover this region
- * @property array<array-key, mixed>|null $bathing_water_districts Local authority districts whose coastal bathing waters belong to this region
+ * @property array<int, string>|null $overflow_feeds Keys of services.overflow_feeds
+ * @property array<int, string>|null $bathing_water_districts Districts whose coastal bathing waters belong here
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, \App\Models\BathingWater> $bathingWaters
- * @property-read int|null $bathing_waters_count
- * @property-read Collection<int, \App\Models\BathingWater> $beaches
- * @property-read int|null $beaches_count
- * @property-read Collection<int, \App\Models\Lake> $lakes
- * @property-read int|null $lakes_count
- * @property-read Collection<int, \App\Models\River> $rivers
- * @property-read int|null $rivers_count
- * @method static \Database\Factories\RegionFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region whereBathingWaterDistricts($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region whereOverflowFeeds($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region whereSlug($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Region whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @property-read Collection<int, River> $rivers
+ * @property-read Collection<int, Lake> $lakes
+ * @property-read Collection<int, BathingWater> $bathingWaters
  */
 class Region extends Model
 {

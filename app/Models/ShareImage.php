@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * The share card drawn for a spot, river, beach or lake page (see GenerateShareImages), stored on the public disk.
- *
  * The fingerprint covers everything drawn on it, and the file name carries it, so a changed card gets a new address
  * that social sites fetch afresh.
  *
@@ -23,20 +22,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string $alt
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Model $shareable
- * @method static \Database\Factories\ShareImageFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage whereAlt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage whereFingerprint($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage wherePath($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage whereShareableId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage whereShareableType($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ShareImage whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @property-read Spot|River|BathingWater|Lake $shareable
  */
 class ShareImage extends Model
 {

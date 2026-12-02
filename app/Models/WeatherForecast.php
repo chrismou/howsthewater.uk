@@ -16,25 +16,11 @@ use Illuminate\Support\Carbon;
  * @property string $cell_key
  * @property float $latitude
  * @property float $longitude
- * @property array<array-key, mixed> $data
+ * @property array{hours: list<array{at: int, temperature: float|null, apparent_temperature: float|null, precipitation_probability: int|null, precipitation: float|null, weather_code: int|null, wind_speed: float|null, wind_gusts: float|null, wind_direction: int|null}>, uv_index_max: array<string, float>} $data
  * @property Carbon $forecast_at
  * @property Carbon $fetched_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @method static \Database\Factories\WeatherForecastFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereCellKey($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereData($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereFetchedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereForecastAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereLatitude($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereLongitude($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|WeatherForecast whereUpdatedAt($value)
- * @mixin \Eloquent
  */
 class WeatherForecast extends Model
 {

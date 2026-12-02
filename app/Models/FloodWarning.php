@@ -14,28 +14,14 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $flood_area_id
- * @property FloodSeverity $severity_level 1 severe flood warning, 2 flood warning, 3 flood alert
+ * @property FloodSeverity $severity_level
  * @property string|null $message
  * @property Carbon|null $raised_at
  * @property Carbon|null $message_changed_at
- * @property Carbon $checked_at Last poll that saw this warning in force
+ * @property Carbon $checked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\FloodArea $floodArea
- * @method static \Database\Factories\FloodWarningFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereCheckedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereFloodAreaId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereMessage($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereMessageChangedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereRaisedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereSeverityLevel($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodWarning whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @property-read FloodArea $floodArea
  */
 class FloodWarning extends Model
 {

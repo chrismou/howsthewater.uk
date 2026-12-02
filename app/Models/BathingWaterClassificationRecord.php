@@ -16,17 +16,6 @@ use Illuminate\Support\Carbon;
  * @property BathingWaterClassification $classification
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\BathingWater $bathingWater
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord whereBathingWaterId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord whereClassification($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterClassificationRecord whereYear($value)
- * @mixin \Eloquent
  */
 class BathingWaterClassificationRecord extends Model
 {

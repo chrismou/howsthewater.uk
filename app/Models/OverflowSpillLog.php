@@ -28,27 +28,6 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $read_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\SpillEvent> $spillEvents
- * @property-read int|null $spill_events_count
- * @method static \Database\Factories\OverflowSpillLogFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereCompany($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereCoversFrom($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereCoversUntil($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereFingerprint($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereKey($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereReadAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereSource($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereSpills($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereUnmatched($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowSpillLog whereYear($value)
- * @mixin \Eloquent
  */
 class OverflowSpillLog extends Model
 {

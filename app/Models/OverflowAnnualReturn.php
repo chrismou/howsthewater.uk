@@ -21,34 +21,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $site_name
  * @property string|null $permit_reference
  * @property int|null $counted_spills
- * @property numeric|null $total_hours
- * @property numeric|null $monitor_uptime_percent
+ * @property string|null $total_hours
+ * @property string|null $monitor_uptime_percent
  * @property string|null $receiving_water
  * @property float|null $latitude
  * @property float|null $longitude
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\OverflowMonitor|null $overflowMonitor
- * @method static \Database\Factories\OverflowAnnualReturnFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereCompany($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereCountedSpills($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereLatitude($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereLongitude($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereMonitorUptimePercent($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereOverflowMonitorId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn wherePermitReference($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereReceivingWater($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereSiteName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereTotalHours($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereUid($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowAnnualReturn whereYear($value)
- * @mixin \Eloquent
+ * @property-read OverflowMonitor|null $overflowMonitor
  */
 class OverflowAnnualReturn extends Model
 {

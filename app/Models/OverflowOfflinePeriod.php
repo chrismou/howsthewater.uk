@@ -17,17 +17,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\OverflowMonitor $overflowMonitor
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod whereEndedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod whereOverflowMonitorId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod whereStartedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowOfflinePeriod whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @property-read OverflowMonitor $overflowMonitor
  */
 class OverflowOfflinePeriod extends Model
 {

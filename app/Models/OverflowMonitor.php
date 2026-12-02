@@ -17,15 +17,15 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property string $external_id Water company monitor id, e.g. YWS00191
- * @property string|null $name
- * @property string|null $return_name
+ * @property string $external_id
+ * @property string|null $name The feed's own name, where it gives one
+ * @property string|null $return_name The site name from its latest annual return
  * @property int|null $river_id
  * @property string $company
  * @property string|null $receiving_watercourse
  * @property float $latitude
  * @property float $longitude
- * @property int|null $river_metres Distance along river centreline from source
+ * @property int|null $river_metres
  * @property OverflowStatus $status
  * @property Carbon|null $status_started_at
  * @property Carbon|null $latest_event_started_at
@@ -33,41 +33,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $source_updated_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, \App\Models\OverflowAnnualReturn> $annualReturns
- * @property-read int|null $annual_returns_count
- * @property-read Collection<int, \App\Models\OverflowOfflinePeriod> $offlinePeriods
- * @property-read int|null $offline_periods_count
- * @property-read Collection<int, \App\Models\SpillEvent> $openSpillEvents
- * @property-read int|null $open_spill_events_count
- * @property-read Collection<int, \App\Models\OverflowMonitorPlace> $places
- * @property-read int|null $places_count
- * @property-read \App\Models\River|null $river
- * @property-read \App\Models\ShareImage|null $shareImage
- * @property-read Collection<int, \App\Models\SpillEvent> $spillEvents
- * @property-read int|null $spill_events_count
- * @method static \Database\Factories\OverflowMonitorFactory factory($count = null, $state = [])
- * @method static Builder<static>|OverflowMonitor newModelQuery()
- * @method static Builder<static>|OverflowMonitor newQuery()
- * @method static Builder<static>|OverflowMonitor query()
- * @method static Builder<static>|OverflowMonitor whereCompany($value)
- * @method static Builder<static>|OverflowMonitor whereCreatedAt($value)
- * @method static Builder<static>|OverflowMonitor whereExternalId($value)
- * @method static Builder<static>|OverflowMonitor whereId($value)
- * @method static Builder<static>|OverflowMonitor whereLatestEventEndedAt($value)
- * @method static Builder<static>|OverflowMonitor whereLatestEventStartedAt($value)
- * @method static Builder<static>|OverflowMonitor whereLatitude($value)
- * @method static Builder<static>|OverflowMonitor whereLongitude($value)
- * @method static Builder<static>|OverflowMonitor whereName($value)
- * @method static Builder<static>|OverflowMonitor whereReceivingWatercourse($value)
- * @method static Builder<static>|OverflowMonitor whereReturnName($value)
- * @method static Builder<static>|OverflowMonitor whereRiverId($value)
- * @method static Builder<static>|OverflowMonitor whereRiverMetres($value)
- * @method static Builder<static>|OverflowMonitor whereSourceUpdatedAt($value)
- * @method static Builder<static>|OverflowMonitor whereStatus($value)
- * @method static Builder<static>|OverflowMonitor whereStatusStartedAt($value)
- * @method static Builder<static>|OverflowMonitor whereUpdatedAt($value)
- * @method static Builder<static>|OverflowMonitor worthIndexing()
- * @mixin \Eloquent
+ * @property-read River|null $river
+ * @property-read Collection<int, SpillEvent> $openSpillEvents
+ * @property-read Collection<int, OverflowAnnualReturn> $annualReturns
+ * @property-read Collection<int, OverflowMonitorPlace> $places
+ * @property-read Collection<int, OverflowOfflinePeriod> $offlinePeriods
+ * @property-read ShareImage|null $shareImage
  */
 class OverflowMonitor extends Model
 {

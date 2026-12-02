@@ -23,54 +23,21 @@ use Illuminate\Support\Carbon;
  * @property string|null $continues_along
  * @property string $slug
  * @property string|null $catchment
- * @property array<array-key, mixed>|null $also_runs_through
- * @property array<array-key, mixed> $aliases Receiving watercourse names that map to this river
- * @property float|null $mouth_latitude Approximate mouth, used to pick between same-named rivers in OS Open Rivers
+ * @property array<int, string>|null $aliases
+ * @property array<string, array<int, string>>|null $also_runs_through
+ * @property float|null $mouth_latitude
  * @property float|null $mouth_longitude
- * @property array<array-key, mixed>|null $centreline Ordered [lat, lng] pairs from source to mouth
+ * @property array<int, array{0: float, 1: float}>|null $centreline
  * @property int|null $length_metres
- * @property int|null $joins_at_metres Distance along the parent river where this tributary joins it
+ * @property int|null $joins_at_metres
  * @property Carbon|null $gauges_discovered_at
+ * @property-read Region|null $region
+ * @property-read River|null $parent
+ * @property-read River|null $flowsInto
+ * @property-read Collection<int, River> $tributaries
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read River|null $flowsInto
- * @property-read Collection<int, \App\Models\GaugeStation> $gaugeStations
- * @property-read int|null $gauge_stations_count
- * @property-read Collection<int, \App\Models\OverflowMonitor> $overflowMonitors
- * @property-read int|null $overflow_monitors_count
- * @property-read River|null $parent
- * @property-read \App\Models\Region|null $region
- * @property-read \App\Models\ShareImage|null $shareImage
- * @property-read Collection<int, \App\Models\Spot> $spots
- * @property-read int|null $spots_count
- * @property-read Collection<int, River> $tributaries
- * @property-read int|null $tributaries_count
- * @method static \Database\Factories\RiverFactory factory($count = null, $state = [])
- * @method static Builder<static>|River main()
- * @method static Builder<static>|River newModelQuery()
- * @method static Builder<static>|River newQuery()
- * @method static Builder<static>|River query()
- * @method static Builder<static>|River whereAliases($value)
- * @method static Builder<static>|River whereAlsoRunsThrough($value)
- * @method static Builder<static>|River whereCatchment($value)
- * @method static Builder<static>|River whereCentreline($value)
- * @method static Builder<static>|River whereContinuesAlong($value)
- * @method static Builder<static>|River whereCreatedAt($value)
- * @method static Builder<static>|River whereFlowsIntoRiverId($value)
- * @method static Builder<static>|River whereGaugesDiscoveredAt($value)
- * @method static Builder<static>|River whereId($value)
- * @method static Builder<static>|River whereJoinsAtMetres($value)
- * @method static Builder<static>|River whereLengthMetres($value)
- * @method static Builder<static>|River whereMouthLatitude($value)
- * @method static Builder<static>|River whereMouthLongitude($value)
- * @method static Builder<static>|River whereName($value)
- * @method static Builder<static>|River whereOsName($value)
- * @method static Builder<static>|River whereParentRiverId($value)
- * @method static Builder<static>|River whereRegionId($value)
- * @method static Builder<static>|River whereSlug($value)
- * @method static Builder<static>|River whereUpdatedAt($value)
- * @method static Builder<static>|River withoutCentreline()
- * @mixin \Eloquent
+ * @property-read ShareImage|null $shareImage
  */
 class River extends Model
 {

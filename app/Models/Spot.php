@@ -24,40 +24,16 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property float $latitude
  * @property float $longitude
- * @property int|null $river_metres Distance along river centreline from source
+ * @property int|null $river_metres
  * @property bool $is_published
- * @property bool $is_featured Shown as a suggestion on the home page
+ * @property bool $is_featured
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, \App\Models\FloodArea> $floodAreas
- * @property-read int|null $flood_areas_count
- * @property-read \App\Models\GaugeStation|null $gaugeStation
- * @property-read \App\Models\RainfallStation|null $rainfallStation
- * @property-read \App\Models\River $river
- * @property-read \App\Models\ShareImage|null $shareImage
- * @method static \Database\Factories\SpotFactory factory($count = null, $state = [])
- * @method static Builder<static>|Spot newModelQuery()
- * @method static Builder<static>|Spot newQuery()
- * @method static Builder<static>|Spot onMainRiver()
- * @method static Builder<static>|Spot published()
- * @method static Builder<static>|Spot query()
- * @method static Builder<static>|Spot whereCreatedAt($value)
- * @method static Builder<static>|Spot whereDescription($value)
- * @method static Builder<static>|Spot whereFloodAreasSearchedAt($value)
- * @method static Builder<static>|Spot whereGaugeStationId($value)
- * @method static Builder<static>|Spot whereId($value)
- * @method static Builder<static>|Spot whereIsFeatured($value)
- * @method static Builder<static>|Spot whereIsPublished($value)
- * @method static Builder<static>|Spot whereLatitude($value)
- * @method static Builder<static>|Spot whereLongitude($value)
- * @method static Builder<static>|Spot whereName($value)
- * @method static Builder<static>|Spot whereRainGaugesSearchedAt($value)
- * @method static Builder<static>|Spot whereRainfallStationId($value)
- * @method static Builder<static>|Spot whereRiverId($value)
- * @method static Builder<static>|Spot whereRiverMetres($value)
- * @method static Builder<static>|Spot whereSlug($value)
- * @method static Builder<static>|Spot whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @property-read River $river
+ * @property-read GaugeStation|null $gaugeStation
+ * @property-read RainfallStation|null $rainfallStation
+ * @property-read Collection<int, FloodArea> $floodAreas
+ * @property-read ShareImage|null $shareImage
  */
 class Spot extends Model
 {
