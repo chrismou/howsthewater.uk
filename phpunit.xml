@@ -38,5 +38,6 @@
         <env name="NRW_LEVELS_API_KEY" value=""/>
         <env name="NRW_FLOOD_WARNINGS_API_KEY" value=""/>
         <env name="NRW_FLOOD_RISK_API_KEY" value=""/>
+        <env name="UPTIMEBOVINE_KEY" value=""/>
     </php>
 </phpunit>

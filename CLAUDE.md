@@ -682,7 +682,7 @@ The site reports what monitors say; it never claims water is safe or clean. Keep
   cell stores 24 hourly values, so pages show whichever hour is current when viewed (`WeatherSummary`); sunrise,
   sunset and first and last light (`SunTimes`) are worked out from each place's position. Weather is not part of
   the cached conditions or the API yet. Tide times wait on a UKHO licence.
-- No API keys are needed apart from NRW's. Every request sends a user agent with `CONTACT_EMAIL` (`app.contact_email`), so providers can reach us. Map tiles are OpenStreetMap.
+- No API keys are needed apart from NRW's (and `UPTIMEBOVINE_KEY` in production, for scheduled task monitoring). Every request sends a user agent with `CONTACT_EMAIL` (`app.contact_email`), so providers can reach us. Map tiles are OpenStreetMap.
 - Bathing waters: the EA register at `environment.data.gov.uk/doc/bathing-water.json`, `ingest:bathing-waters` (hourly).
   One request returns every site's latest classification, sample and pollution risk forecast; each run stores the
   latest sample, and sample and classification history is backfilled per site on first sight (and weekly with
@@ -877,6 +877,14 @@ replacing the local database with a copy of live rather than backfilling.
   job is never picked up twice. `AssignRiverPositions` only checks monitors inside each river's bounding box (plus the
   largest offset allowed): checking every unpositioned monitor against every river took too long. Add new
   post-deploy work as a job dispatched from `deploy:dispatch-jobs`, never as a deploy task.
+- Every scheduled task reports its runs to UptimeBovine (`->reportToUptimeBovine('name')` in `routes/console.php`,
+  `ScheduledTaskReporter`): start, then end or fail, with its cron expression, so a failed, long or missed run alerts.
+  Background tasks report once, when they end. It sends nothing while `UPTIMEBOVINE_KEY` is blank (everywhere but
+  production), and nothing in it, the cache included, can stop or fail a task. A lost connection or server error
+  pauses reporting for 5 minutes; a refusal (wrong key, task limit) logs a warning by task and status. A run skipped
+  by `withoutOverlapping` reports nothing, so UptimeBovine sees it as missed. Give a new task its own name;
+  `UptimeBovineReportingTest` fails on a task without one. The key sits in the URL path, so never log those URLs, and
+  anything that records HTTP client events (Telescope, Nightwatch) would need them filtered out.
 - Server provisioning (users, PHP-FPM, nginx, deploy keys, GitHub environment) lives in the `opendata-ansible` repo.
   Nothing is deployed by hand; never run `composer update` or merge on the server.
 - `bootstrap/cache` is read-only to www-data once a release is hardened; the deploy writes every cache file there as
