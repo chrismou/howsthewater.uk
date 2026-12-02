@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 
 beforeEach(function () {
+    app()->detectEnvironment(fn () => 'production');
     config([
         'services.uptimebovine.key' => 'uak_test',
         'services.uptimebovine.url' => 'https://uptime.mou.me/api/v1/app',
@@ -101,16 +102,18 @@ test('a task run in the background reports once, when it ends, whichever comes f
     Http::assertSent(fn (Request $request) => $request->data() === ['exit_code' => 1]);
 })->with(['background first' => true, 'background last' => false]);
 
-test('nothing is reported without a key, or over plain HTTP', function (?string $key, string $url) {
+test('nothing is reported outside production, without a key, or over plain HTTP', function (string $environment, ?string $key, string $url) {
     fakeUptimeBovine();
+    app()->detectEnvironment(fn () => $environment);
     config(['services.uptimebovine.key' => $key, 'services.uptimebovine.url' => $url]);
 
     runScheduledEvent(app(Schedule::class)->command('inspire')->hourly()->reportToUptimeBovine('inspire'));
 
     Http::assertNothingSent();
 })->with([
-    'no key' => [null, 'https://uptime.mou.me/api/v1/app'],
-    'plain HTTP' => ['uak_test', 'http://uptime.mou.me/api/v1/app'],
+    'outside production' => ['local', 'uak_test', 'https://uptime.mou.me/api/v1/app'],
+    'no key' => ['production', null, 'https://uptime.mou.me/api/v1/app'],
+    'plain HTTP' => ['production', 'uak_test', 'http://uptime.mou.me/api/v1/app'],
 ]);
 
 test('a busy service is tried again', function () {

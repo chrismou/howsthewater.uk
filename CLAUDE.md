@@ -879,8 +879,8 @@ replacing the local database with a copy of live rather than backfilling.
   post-deploy work as a job dispatched from `deploy:dispatch-jobs`, never as a deploy task.
 - Every scheduled task reports its runs to UptimeBovine (`->reportToUptimeBovine('name')` in `routes/console.php`,
   `ScheduledTaskReporter`): start, then end or fail, with its cron expression, so a failed, long or missed run alerts.
-  Background tasks report once, when they end. It sends nothing while `UPTIMEBOVINE_KEY` is blank (everywhere but
-  production), and nothing in it, the cache included, can stop or fail a task. A lost connection or server error
+  Background tasks report once, when they end. It sends nothing outside the production environment or while
+  `UPTIMEBOVINE_KEY` is blank, and nothing in it, the cache included, can stop or fail a task. A lost connection or server error
   pauses reporting for 5 minutes; a refusal (wrong key, task limit) logs a warning by task and status. A run skipped
   by `withoutOverlapping` reports nothing, so UptimeBovine sees it as missed. Give a new task its own name;
   `UptimeBovineReportingTest` fails on a task without one. The key sits in the URL path, so never log those URLs, and

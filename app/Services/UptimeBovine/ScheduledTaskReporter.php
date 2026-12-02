@@ -15,8 +15,9 @@ use Throwable;
 
 /**
  * Reports each run of a scheduled task to UptimeBovine, which alerts when a task fails, runs long or misses a run.
- * Nothing is sent while `services.uptimebovine.key` is blank, as it is everywhere but production, and nothing here
- * (the cache included) can stop or fail the task. The URLs carry the key, so they are never logged or reported.
+ * Nothing is sent outside production, or while `services.uptimebovine.key` is blank, so a copy of production's .env
+ * elsewhere never reports under its task names. Nothing here (the cache included) can stop or fail the task. The URLs
+ * carry the key, so they are never logged or reported.
  */
 class ScheduledTaskReporter
 {
@@ -64,7 +65,7 @@ class ScheduledTaskReporter
             $url = rtrim((string) config('services.uptimebovine.url'), '/');
 
             // Over plain HTTP the key would cross the network in the clear.
-            if (blank($key) || ! str_starts_with($url, 'https://') || Cache::has(self::UNREACHABLE_CACHE_KEY)) {
+            if (! app()->isProduction() || blank($key) || ! str_starts_with($url, 'https://') || Cache::has(self::UNREACHABLE_CACHE_KEY)) {
                 return;
             }
 
