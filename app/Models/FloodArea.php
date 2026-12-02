@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * happens to pass nearby is not shown.
  *
  * @property int $id
- * @property string $code
+ * @property string $code Environment Agency flood area notation (fwdCode)
  * @property Agency $agency
  * @property string $label
  * @property string|null $description
@@ -25,7 +25,25 @@ use Illuminate\Support\Carbon;
  * @property string|null $county
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read FloodWarning|null $warning
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Spot> $spots
+ * @property-read int|null $spots_count
+ * @property-read \App\Models\FloodWarning|null $warning
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\FloodWarningEvent> $warningEvents
+ * @property-read int|null $warning_events_count
+ * @method static \Database\Factories\FloodAreaFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereAgency($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereCounty($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereLabel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereRiverOrSea($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FloodArea whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class FloodArea extends Model
 {

@@ -11,11 +11,22 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $rainfall_station_id
- * @property Carbon $measured_at
+ * @property Carbon $measured_at End of the 15 minute period the total covers
  * @property float $millimetres
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read RainfallStation $rainfallStation
+ * @property-read \App\Models\RainfallStation $rainfallStation
+ * @method static \Database\Factories\RainfallReadingFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading whereMeasuredAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading whereMillimetres($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading whereRainfallStationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RainfallReading whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class RainfallReading extends Model
 {

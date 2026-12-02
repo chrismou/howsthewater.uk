@@ -15,12 +15,27 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $bathing_water_id
  * @property Carbon $sampled_at
- * @property int|null $e_coli
- * @property string|null $e_coli_qualifier
- * @property int|null $enterococci
+ * @property int|null $e_coli Escherichia coli per 100 ml
+ * @property string|null $e_coli_qualifier = exact, < below or > above the reported count
+ * @property int|null $enterococci Intestinal enterococci per 100 ml
  * @property string|null $enterococci_qualifier
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read \App\Models\BathingWater $bathingWater
+ * @method static \Database\Factories\BathingWaterSampleFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereBathingWaterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereEColi($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereEColiQualifier($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereEnterococci($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereEnterococciQualifier($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereSampledAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BathingWaterSample whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class BathingWaterSample extends Model
 {

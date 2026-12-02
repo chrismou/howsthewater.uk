@@ -11,12 +11,24 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $overflow_monitor_id
- * @property int|null $overflow_spill_log_id  Null for spills from the live feeds
+ * @property int|null $overflow_spill_log_id
  * @property Carbon $started_at
  * @property Carbon|null $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read OverflowMonitor $overflowMonitor
+ * @property-read \App\Models\OverflowMonitor $overflowMonitor
+ * @method static \Database\Factories\SpillEventFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent whereEndedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent whereOverflowMonitorId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent whereOverflowSpillLogId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent whereStartedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SpillEvent whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class SpillEvent extends Model
 {

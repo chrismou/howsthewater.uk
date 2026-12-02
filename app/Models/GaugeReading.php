@@ -15,7 +15,18 @@ use Illuminate\Support\Carbon;
  * @property float $value
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read GaugeStation $gaugeStation
+ * @property-read \App\Models\GaugeStation $gaugeStation
+ * @method static \Database\Factories\GaugeReadingFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading whereGaugeStationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading whereMeasuredAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeReading whereValue($value)
+ * @mixin \Eloquent
  */
 class GaugeReading extends Model
 {

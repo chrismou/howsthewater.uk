@@ -16,8 +16,17 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property string $place_type
  * @property int $place_id
  * @property int $distance_metres
- * @property-read OverflowMonitor $overflowMonitor
- * @property-read Spot|BathingWater|Lake|null $place Null if the place has been deleted since the last refresh
+ * @property-read \App\Models\OverflowMonitor $overflowMonitor
+ * @property-read \Illuminate\Database\Eloquent\Model $place
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowMonitorPlace newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowMonitorPlace newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowMonitorPlace query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowMonitorPlace whereDistanceMetres($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowMonitorPlace whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowMonitorPlace whereOverflowMonitorId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowMonitorPlace wherePlaceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OverflowMonitorPlace wherePlaceType($value)
+ * @mixin \Eloquent
  */
 class OverflowMonitorPlace extends Model
 {

@@ -16,6 +16,7 @@
         "spatie/simple-excel": "^3.10"
     },
     "require-dev": {
+        "barryvdh/laravel-ide-helper": "^3.8",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.13",
         "laravel/boost": "^2.10",
@@ -52,6 +53,11 @@
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
+        ],
+        "ide": [
+            "@php artisan ide-helper:generate",
+            "@php artisan ide-helper:meta",
+            "@php artisan ide-helper:models -RW"
         ],
         "lint:check": [
             "pint --parallel --test"

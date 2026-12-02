@@ -17,16 +17,41 @@ use Illuminate\Support\Carbon;
  * than a catchment total.
  *
  * @property int $id
- * @property string $external_id
+ * @property string $external_id Environment Agency station reference
  * @property Agency $network
  * @property string $label
  * @property string|null $grid_reference
  * @property float $latitude
  * @property float $longitude
- * @property string|null $measure_id
+ * @property string|null $measure_id EA measure notation for the 15 minute rainfall total
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\BathingWater> $bathingWaters
+ * @property-read int|null $bathing_waters_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Lake> $lakes
+ * @property-read int|null $lakes_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\RainfallReading> $readings
+ * @property-read int|null $readings_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Spot> $spots
+ * @property-read int|null $spots_count
+ * @method static \Database\Factories\RainfallStationFactory factory($count = null, $state = [])
+ * @method static Builder<static>|RainfallStation inUse()
+ * @method static Builder<static>|RainfallStation newModelQuery()
+ * @method static Builder<static>|RainfallStation newQuery()
+ * @method static Builder<static>|RainfallStation query()
+ * @method static Builder<static>|RainfallStation whereCreatedAt($value)
+ * @method static Builder<static>|RainfallStation whereExternalId($value)
+ * @method static Builder<static>|RainfallStation whereGridReference($value)
+ * @method static Builder<static>|RainfallStation whereId($value)
+ * @method static Builder<static>|RainfallStation whereIsActive($value)
+ * @method static Builder<static>|RainfallStation whereLabel($value)
+ * @method static Builder<static>|RainfallStation whereLatitude($value)
+ * @method static Builder<static>|RainfallStation whereLongitude($value)
+ * @method static Builder<static>|RainfallStation whereMeasureId($value)
+ * @method static Builder<static>|RainfallStation whereNetwork($value)
+ * @method static Builder<static>|RainfallStation whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class RainfallStation extends Model
 {

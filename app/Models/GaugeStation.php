@@ -14,8 +14,8 @@ use Illuminate\Support\Str;
 
 /**
  * @property int $id
- * @property string $external_id
- * @property string|null $rloi_id The Environment Agency's River Levels on the Internet id, for its own gauge page
+ * @property string $external_id Environment Agency station reference
+ * @property string|null $rloi_id
  * @property Agency $network
  * @property int|null $river_id
  * @property string $label
@@ -23,19 +23,50 @@ use Illuminate\Support\Str;
  * @property string|null $town
  * @property float $latitude
  * @property float $longitude
- * @property int|null $river_metres
- * @property string|null $measure_id
+ * @property int|null $river_metres Distance along river centreline from source
+ * @property string|null $measure_id EA measure notation for the level reading
  * @property string|null $unit
  * @property float|null $typical_range_low
  * @property float|null $typical_range_high
- * @property float|null $record_level The highest level the agency holds for the gauge
+ * @property float|null $record_level
  * @property Carbon|null $record_level_at
- * @property bool $record_level_known_to_month SEPA publishes monthly maxima, so only the month of its record is known
- * @property Carbon|null $records_from When the agency's records for the gauge begin, where it says
+ * @property bool $record_level_known_to_month
+ * @property Carbon|null $records_from
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read River|null $river
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\GaugeReading> $readings
+ * @property-read int|null $readings_count
+ * @property-read \App\Models\River|null $river
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Spot> $spots
+ * @property-read int|null $spots_count
+ * @method static \Database\Factories\GaugeStationFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereExternalId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereLabel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereLatitude($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereLongitude($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereMeasureId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereNetwork($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereRecordLevel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereRecordLevelAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereRecordLevelKnownToMonth($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereRecordsFrom($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereRiverId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereRiverMetres($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereRiverName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereRloiId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereTown($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereTypicalRangeHigh($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereTypicalRangeLow($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GaugeStation whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class GaugeStation extends Model
 {

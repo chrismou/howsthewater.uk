@@ -21,13 +21,13 @@ use Illuminate\Support\Carbon;
  * pages; lake and river sites show on their lake or spot.
  *
  * @property int $id
- * @property string $eubwid
+ * @property string $eubwid EA bathing water identifier (eubwidNotation)
  * @property Agency $agency
- * @property string $sampling_point
+ * @property string $sampling_point EA sampling point notation
  * @property int|null $region_id
  * @property int|null $lake_id
  * @property int|null $spot_id
- * @property BathingWaterKind $kind
+ * @property BathingWaterKind $kind coastal, estuary, lake or river
  * @property string $name
  * @property string $slug
  * @property string|null $district
@@ -38,25 +38,63 @@ use Illuminate\Support\Carbon;
  * @property string|null $profile_url
  * @property BathingWaterClassification|null $classification
  * @property int|null $classification_year
- * @property PollutionRisk|null $risk_level
+ * @property PollutionRisk|null $risk_level Latest pollution risk forecast: normal or increased
  * @property Carbon|null $risk_expires_at
  * @property bool $affected_by_heavy_rain
  * @property Carbon|null $season_starts_on
  * @property Carbon|null $season_ends_on
  * @property Carbon|null $history_fetched_at
- * @property Carbon|null $samples_checked_at
- * @property Carbon|null $samples_retry_at
- * @property int|null $rainfall_station_id
- * @property Carbon|null $rain_gauges_searched_at
+ * @property Carbon|null $samples_checked_at Last read of the SEPA results page
+ * @property Carbon|null $samples_retry_at After a failed read, when the SEPA results page may be read again
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read RainfallStation|null $rainfallStation
- * @property-read Region|null $region
- * @property-read Lake|null $lake
- * @property-read Spot|null $spot
- * @property-read Collection<int, BathingWaterSample> $samples
- * @property-read Collection<int, BathingWaterClassificationRecord> $classifications
- * @property-read ShareImage|null $shareImage
+ * @property int|null $rainfall_station_id
+ * @property Carbon|null $rain_gauges_searched_at
+ * @property-read Collection<int, \App\Models\BathingWaterClassificationRecord> $classifications
+ * @property-read int|null $classifications_count
+ * @property-read \App\Models\Lake|null $lake
+ * @property-read \App\Models\RainfallStation|null $rainfallStation
+ * @property-read \App\Models\Region|null $region
+ * @property-read Collection<int, \App\Models\BathingWaterSample> $samples
+ * @property-read int|null $samples_count
+ * @property-read \App\Models\ShareImage|null $shareImage
+ * @property-read \App\Models\Spot|null $spot
+ * @method static Builder<static>|BathingWater beaches()
+ * @method static \Database\Factories\BathingWaterFactory factory($count = null, $state = [])
+ * @method static Builder<static>|BathingWater newModelQuery()
+ * @method static Builder<static>|BathingWater newQuery()
+ * @method static Builder<static>|BathingWater query()
+ * @method static Builder<static>|BathingWater whereAffectedByHeavyRain($value)
+ * @method static Builder<static>|BathingWater whereAgency($value)
+ * @method static Builder<static>|BathingWater whereClassification($value)
+ * @method static Builder<static>|BathingWater whereClassificationYear($value)
+ * @method static Builder<static>|BathingWater whereCreatedAt($value)
+ * @method static Builder<static>|BathingWater whereDescription($value)
+ * @method static Builder<static>|BathingWater whereDistrict($value)
+ * @method static Builder<static>|BathingWater whereEubwid($value)
+ * @method static Builder<static>|BathingWater whereHistoryFetchedAt($value)
+ * @method static Builder<static>|BathingWater whereId($value)
+ * @method static Builder<static>|BathingWater whereKind($value)
+ * @method static Builder<static>|BathingWater whereLakeId($value)
+ * @method static Builder<static>|BathingWater whereLatitude($value)
+ * @method static Builder<static>|BathingWater whereLongitude($value)
+ * @method static Builder<static>|BathingWater whereName($value)
+ * @method static Builder<static>|BathingWater whereProfileUrl($value)
+ * @method static Builder<static>|BathingWater whereRainGaugesSearchedAt($value)
+ * @method static Builder<static>|BathingWater whereRainfallStationId($value)
+ * @method static Builder<static>|BathingWater whereRegionId($value)
+ * @method static Builder<static>|BathingWater whereRiskExpiresAt($value)
+ * @method static Builder<static>|BathingWater whereRiskLevel($value)
+ * @method static Builder<static>|BathingWater whereSamplesCheckedAt($value)
+ * @method static Builder<static>|BathingWater whereSamplesRetryAt($value)
+ * @method static Builder<static>|BathingWater whereSamplingPoint($value)
+ * @method static Builder<static>|BathingWater whereSeasonEndsOn($value)
+ * @method static Builder<static>|BathingWater whereSeasonStartsOn($value)
+ * @method static Builder<static>|BathingWater whereSewerageUndertaker($value)
+ * @method static Builder<static>|BathingWater whereSlug($value)
+ * @method static Builder<static>|BathingWater whereSpotId($value)
+ * @method static Builder<static>|BathingWater whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class BathingWater extends Model
 {
