@@ -15,6 +15,7 @@ use App\Services\Conditions\SpotConditionsService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 
 function environmentAgencyFloodAreaItem(string $code, string $riverOrSea): array
 {
@@ -175,6 +176,33 @@ it('still syncs warnings and logs an error when the flood area search fails', fu
 
     Http::assertSent(fn (Request $request) => str_contains($request->url(), 'id/floods'));
     Log::shouldHaveReceived('error')->withArgs(fn (string $message) => str_starts_with($message, 'Flood area search failed'));
+});
+
+it('tries the flood feed again when it answers a server error', function () {
+    Sleep::fake();
+    Http::fake([
+        'environment.data.gov.uk/flood-monitoring/id/floods*' => Http::sequence()
+            ->push('', 503)
+            ->push('', 503)
+            ->push(['items' => [environmentAgencyFloodItem('122WAF933', 3)]]),
+        'environment.data.gov.uk/*' => Http::response(['items' => []]),
+    ]);
+
+    $this->artisan('ingest:floods --quick')->assertSuccessful();
+
+    expect(FloodWarningEvent::count())->toBe(1);
+    Http::assertSentCount(3);
+});
+
+it('fails the run when the flood feed keeps answering server errors', function () {
+    Sleep::fake();
+    Log::spy();
+    Http::fake(['environment.data.gov.uk/*' => Http::response('', 503)]);
+
+    $this->artisan('ingest:floods --quick')->assertFailed();
+
+    Http::assertSentCount(4);
+    Log::shouldHaveReceived('error')->withArgs(fn (string $message) => str_starts_with($message, 'Environment Agency flood warnings failed'));
 });
 
 /**

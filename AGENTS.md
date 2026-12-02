@@ -615,7 +615,8 @@ The site reports what monitors say; it never claims water is safe or clean. Keep
   (`RainfallStation::nameInSentence()`).
 - Flood alerts and warnings: the same API's `/id/floods`, `ingest:floods`. `SyncFloodAreas` links each spot to the flood
   areas whose outline comes within 1 km and whose `riverOrSea` names the spot's river (`River::matchesWatercourse()`).
-  The whole national feed is read every 15 minutes and `flood_warnings` is replaced with what is in force for linked
+  The whole national feed is read every 15 minutes (a server error or lost connection is tried again over about
+  50 seconds, as it answers the odd 503 for a minute or so) and `flood_warnings` is replaced with what is in force for linked
   areas (severity 1-3; level 4 "no longer in force" is dropped). The same read feeds `RecordFloodWarningHistory`, which
   keeps `flood_warning_events` for every area in England (creating `flood_areas` rows for areas no spot uses): one row
   per area and severity, closed when the EA lifts it, changes its severity or it drops out of the feed. It is the only

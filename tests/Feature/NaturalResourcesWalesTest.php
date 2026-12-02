@@ -378,7 +378,8 @@ it('still reads NRW levels and rainfall, and Welsh warnings, when the Environmen
     $this->artisan('ingest:floods --quick')->assertFailed();
 
     expect(FloodWarning::query()->where('flood_area_id', $welsh->id)->exists())->toBeTrue();
-    // One refused Environment Agency read per ingest (with its retry); the rest wait for the next run.
-    expect(Http::recorded(fn (Request $request) => str_contains($request->url(), 'environment.data.gov.uk')))->toHaveCount(6);
+    // One refused Environment Agency read per ingest (levels and rainfall with their retry; the flood feed only
+    // retries server errors); the rest wait for the next run.
+    expect(Http::recorded(fn (Request $request) => str_contains($request->url(), 'environment.data.gov.uk')))->toHaveCount(5);
     Log::shouldHaveReceived('error')->withArgs(fn (string $message) => str_contains($message, 'Environment Agency level readings failed'))->once();
 });

@@ -15,6 +15,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Reads river level and rain gauges, their readings, and flood alerts and
@@ -213,8 +214,12 @@ class FloodMonitoringClient
      */
     public function floodWarnings(): Collection
     {
+        // The feed answers the odd 503 for a minute or so (often just after midnight), so a read that fails on the
+        // server's side is tried again over about 50 seconds before the run counts as failed.
         /** @var array<int, array<string, mixed>> $items */
         $items = $this->request()
+            ->retry([5000, 15000, 30000], when: fn (Throwable $exception) => $exception instanceof ConnectionException
+                || ($exception instanceof RequestException && $exception->response->serverError()))
             ->get($this->url('id/floods'))
             ->throw()
             ->json('items', []);
