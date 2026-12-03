@@ -14,7 +14,8 @@ Schedule::command('ingest:rainfall')->everyFifteenMinutes()->withoutOverlapping(
 Schedule::command('ingest:rainfall --stations')->weeklyOn(1, '03:20')->reportToUptimeBovine('ingest:rainfall-stations');
 Schedule::command('ingest:floods')->everyFifteenMinutes()->withoutOverlapping(30)->reportToUptimeBovine('ingest:floods');
 Schedule::command('ingest:floods --areas')->weeklyOn(1, '03:50')->reportToUptimeBovine('ingest:floods-areas');
-Schedule::command('ingest:bathing-waters')->hourly()->withoutOverlapping(60)->reportToUptimeBovine('ingest:bathing-waters');
+// Off the quarter hour, so it starts on time in its own scheduler pass rather than waiting behind the ingests.
+Schedule::command('ingest:bathing-waters')->hourlyAt(5)->withoutOverlapping(60)->reportToUptimeBovine('ingest:bathing-waters');
 Schedule::command('ingest:bathing-waters --history')->weeklyOn(1, '04:20')->reportToUptimeBovine('ingest:bathing-waters-history');
 // Every three hours, off the quarter hours the other ingests use. A run reads about 600 forecasts in paced batches
 // and can take ten minutes when Open-Meteo is slow.
