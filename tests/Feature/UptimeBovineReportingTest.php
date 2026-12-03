@@ -13,7 +13,7 @@ beforeEach(function () {
     app()->detectEnvironment(fn () => 'production');
     config([
         'services.uptimebovine.key' => 'uak_test',
-        'services.uptimebovine.url' => 'https://uptime.mou.me/api/v1/app',
+        'services.uptimebovine.url' => 'https://uptimebovine.com/api/v1/app',
         'app.timezone' => 'UTC',
     ]);
     Sleep::fake();
@@ -30,7 +30,7 @@ function fakeUptimeBovine(int ...$statuses): void
         $sequence->push('', $status);
     }
 
-    Http::fake(['uptime.mou.me/*' => $sequence]);
+    Http::fake(['uptimebovine.com/*' => $sequence]);
 }
 
 /**
@@ -111,9 +111,9 @@ test('nothing is reported outside production, without a key, or over plain HTTP'
 
     Http::assertNothingSent();
 })->with([
-    'outside production' => ['local', 'uak_test', 'https://uptime.mou.me/api/v1/app'],
-    'no key' => ['production', null, 'https://uptime.mou.me/api/v1/app'],
-    'plain HTTP' => ['production', 'uak_test', 'http://uptime.mou.me/api/v1/app'],
+    'outside production' => ['local', 'uak_test', 'https://uptimebovine.com/api/v1/app'],
+    'no key' => ['production', null, 'https://uptimebovine.com/api/v1/app'],
+    'plain HTTP' => ['production', 'uak_test', 'http://uptimebovine.com/api/v1/app'],
 ]);
 
 test('a busy service is tried again', function () {
@@ -130,7 +130,7 @@ test('an unreachable service never fails the task and pauses reporting', functio
     Http::fake(function () use (&$attempts) {
         $attempts++;
 
-        throw new ConnectionException('Could not connect to https://uptime.mou.me/api/v1/app/uak_test/inspire');
+        throw new ConnectionException('Could not connect to https://uptimebovine.com/api/v1/app/uak_test/inspire');
     });
     Log::spy();
     $event = app(Schedule::class)->exec(PHP_BINARY.' -r "exit(0);"')->hourly()->reportToUptimeBovine('inspire');

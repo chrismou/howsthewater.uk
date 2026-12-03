@@ -194,7 +194,7 @@ return [
     // UptimeBovine, told of each scheduled task's runs (`reportToUptimeBovine()` in routes/console.php). The key is set
     // in production only; nothing is reported while it is blank.
     'uptimebovine' => [
-        'url' => env('UPTIMEBOVINE_URL', 'https://uptime.mou.me/api/v1/app'),
+        'url' => env('UPTIMEBOVINE_URL', 'https://uptimebovine.com/api/v1/app'),
         'key' => env('UPTIMEBOVINE_KEY'),
     ],
 
