@@ -870,8 +870,8 @@ replacing the local database with a copy of live rather than backfilling.
 - A deploy does only what the new release needs before it goes live: `migrate`, `db:seed` and `regions:refresh --all`
   (the warm cache). Everything else runs on the queue (database driver, a supervisor-run `queue:work` as www-data):
   after `deploy:symlink` the deploy runs `queue:restart`, so workers pick up the new code, then `deploy:dispatch-jobs`
-  queues `PositionRivers` (`rivers:centrelines` then `rivers:positions`) chained to `QueueShareCards`, and
-  `ImportAnnualReturnsIfOutdated`. Dispatching before the switch could hand a job to a worker running the old release.
+  queues `PositionRivers` (`rivers:centrelines` then `rivers:positions`) chained to `QueueShareCards`,
+  `ImportAnnualReturnsIfOutdated` and `SyncUptimeBovineTaskList`. Dispatching before the switch could hand a job to a worker running the old release.
   A seeded river is positioned a few minutes after the deploy, as long as the GeoPackage is on the server and readable
   by www-data, and shows on its pages from the next `regions:refresh`. Gauge discovery is left to the weekly schedule.
   The database queue's `retry_after` (3600) outlasts the longest job's `$timeout` (`PositionRivers`, 3300), so a slow
@@ -884,7 +884,10 @@ replacing the local database with a copy of live rather than backfilling.
   `UPTIMEBOVINE_KEY` is blank, and nothing in it, the cache included, can stop or fail a task. A lost connection or server error
   pauses reporting for 5 minutes; a refusal (wrong key, task limit) logs a warning by task and status. A run skipped
   by `withoutOverlapping` reports nothing, so UptimeBovine sees it as missed. Give a new task its own name;
-  `UptimeBovineReportingTest` fails on a task without one. The key sits in the URL path, so never log those URLs, and
+  `UptimeBovineReportingTest` fails on a task without one. After each deploy the queue runs `uptimebovine:sync`
+  (`SyncScheduledTaskList`), which sends UptimeBovine every reporting task with its schedule in one PUT (at most 200),
+  so a new task shows before its first run and one taken out shows as removed from the schedule rather than missed.
+  It never sends an empty list (that would mark every task removed), and logs a failure at error without failing. The key sits in the URL path, so never log those URLs, and
   anything that records HTTP client events (Telescope, Nightwatch) would need them filtered out.
 - Server provisioning (users, PHP-FPM, nginx, deploy keys, GitHub environment) lives in the `opendata-ansible` repo.
   Nothing is deployed by hand; never run `composer update` or merge on the server.

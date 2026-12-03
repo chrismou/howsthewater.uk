@@ -5,6 +5,7 @@ use App\Jobs\DrawShareCards;
 use App\Jobs\ImportAnnualReturnsIfOutdated;
 use App\Jobs\PositionRivers;
 use App\Jobs\QueueShareCards;
+use App\Jobs\SyncUptimeBovineTaskList;
 use App\Models\BathingWater;
 use App\Models\Lake;
 use App\Models\OverflowMonitor;
@@ -167,13 +168,14 @@ it('queues every page\'s card in batches for the worker, which draws only the ch
     expect(ShareImage::query()->count())->toBe(2);
 });
 
-it('leaves centrelines, positions, share cards and the annual returns to the queue once a deploy is live', function () {
+it('leaves centrelines, positions, share cards, the annual returns and the UptimeBovine task list to the queue once a deploy is live', function () {
     Bus::fake();
 
     $this->artisan('deploy:dispatch-jobs')->assertSuccessful();
 
     Bus::assertChained([PositionRivers::class, QueueShareCards::class]);
     Bus::assertDispatched(ImportAnnualReturnsIfOutdated::class);
+    Bus::assertDispatched(SyncUptimeBovineTaskList::class);
 });
 
 it('draws the site\'s own card from the same renderer, naming the countries rather than the regions', function () {

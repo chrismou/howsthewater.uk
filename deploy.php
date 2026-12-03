@@ -74,7 +74,7 @@ task('share-images:folders', function () {
 after('artisan:regions:refresh', 'share-images:folders');
 
 // Once the release is live: restart the workers so they run its code, then queue centrelines and positions, share
-// cards and the annual returns check (deploy:dispatch-jobs). Dispatching before the switch could hand a job to a worker
+// cards, the annual returns check and UptimeBovine's scheduled task list (deploy:dispatch-jobs). Dispatching before the switch could hand a job to a worker
 // still running the old release.
 after('deploy:symlink', 'artisan:queue:restart');
 task('artisan:deploy:dispatch-jobs', artisan('deploy:dispatch-jobs', ['skipIfNoEnv', 'showOutput']))

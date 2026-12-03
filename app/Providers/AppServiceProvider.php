@@ -18,6 +18,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ConditionsCache::class);
+        // One instance, as it remembers every task that reports for `uptimebovine:sync`.
+        $this->app->singleton(ScheduledTaskReporter::class);
     }
 
     /**

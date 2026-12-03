@@ -1,5 +1,9 @@
 <?php
 
+use App\Jobs\SyncUptimeBovineTaskList;
+use App\Services\UptimeBovine\ScheduledTaskReporter;
+use App\Services\UptimeBovine\UptimeBovineApi;
+use Carbon\CarbonInterval as Duration;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\ConnectionException;
@@ -186,4 +190,82 @@ test('every scheduled task reports under its own valid name', function () {
 
     expect($taskNames)->toHaveCount(count($events))
         ->each->toMatch('/^[A-Za-z0-9][A-Za-z0-9.:_-]{0,99}$/');
+});
+
+test('the task list sends every scheduled task with its schedule, and shows what changed', function () {
+    Http::fake(['uptimebovine.com/*' => Http::response(['created' => 2, 'updated' => 1, 'restored' => 0, 'removed' => 1, 'unchanged' => 14])]);
+
+    $this->artisan('uptimebovine:sync')
+        ->expectsOutput('Sent UptimeBovine the scheduled task list. 2 created, 1 updated, 0 restored, 1 removed, 14 unchanged')
+        ->assertSuccessful();
+
+    Http::assertSentCount(1);
+    Http::assertSent(function (Request $request) {
+        $tasks = collect($request->data()['tasks']);
+
+        return $request->method() === 'PUT'
+            && $request->url() === 'https://uptimebovine.com/api/v1/app/uak_test'
+            && $tasks->count() === count(app(Schedule::class)->events())
+            && $tasks->firstWhere('name', 'ingest:floods') === ['name' => 'ingest:floods', 'schedule' => '*/15 * * * *', 'timezone' => 'UTC']
+            && $tasks->firstWhere('name', 'ingest:weather')['schedule'] === '7 */3 * * *';
+    });
+});
+
+test('the task list is not sent outside production or without a key', function (string $environment, ?string $key) {
+    Http::fake();
+    app()->detectEnvironment(fn () => $environment);
+    config(['services.uptimebovine.key' => $key]);
+
+    $this->artisan('uptimebovine:sync')
+        ->expectsOutputToContain('Nothing was sent')
+        ->assertSuccessful();
+
+    Http::assertNothingSent();
+})->with([
+    'outside production' => ['local', 'uak_test'],
+    'no key' => ['production', null],
+]);
+
+test('an empty task list is never sent, as it would mark every task removed', function () {
+    Http::fake();
+    Log::spy();
+    app()->instance(ScheduledTaskReporter::class, new ScheduledTaskReporter(app(UptimeBovineApi::class)));
+
+    $this->artisan('uptimebovine:sync')->assertSuccessful();
+
+    Http::assertNothingSent();
+    Log::shouldHaveReceived('error')->once();
+});
+
+test('a busy service is sent the list again after the wait it asks for', function () {
+    Http::fake(['uptimebovine.com/*' => Http::sequence()
+        ->push('', 503, ['Retry-After' => '7'])
+        ->push(['created' => 0, 'updated' => 0, 'restored' => 0, 'removed' => 0, 'unchanged' => 17])]);
+
+    $this->artisan('uptimebovine:sync')
+        ->expectsOutputToContain('17 unchanged')
+        ->assertSuccessful();
+
+    Http::assertSentCount(2);
+    Sleep::assertSlept(fn (Duration $duration) => (int) $duration->totalMilliseconds === 7000);
+});
+
+test('a refused or unreachable list is logged without the key and never fails the command', function (Closure $answer) {
+    Http::fake(['uptimebovine.com/*' => $answer]);
+    Log::spy();
+
+    $this->artisan('uptimebovine:sync')->assertSuccessful();
+
+    Log::shouldHaveReceived('error')->once()->withArgs(fn (string $message, array $context) => ! str_contains($message.json_encode($context), 'uak_test'));
+})->with([
+    'refused' => [fn () => fn () => Http::response(['errors' => ['tasks.0.schedule' => ['Not a cron expression.']]], 422)],
+    'unreachable' => [fn () => fn () => throw new ConnectionException('Could not connect to https://uptimebovine.com/api/v1/app/uak_test')],
+]);
+
+test('the deploy queues the task list, which runs the sync command', function () {
+    Http::fake(['uptimebovine.com/*' => Http::response(['created' => 17])]);
+
+    (new SyncUptimeBovineTaskList())->handle();
+
+    Http::assertSent(fn (Request $request) => $request->method() === 'PUT');
 });

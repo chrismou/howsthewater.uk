@@ -2,22 +2,20 @@
 
 namespace App\Services\UptimeBovine;
 
-use DateTimeZone;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Reports each run of a scheduled task to UptimeBovine, which alerts when a task fails, runs long or misses a run.
- * Nothing is sent outside production, or while `services.uptimebovine.key` is blank, so a copy of production's .env
- * elsewhere never reports under its task names. Nothing here (the cache included) can stop or fail the task. The URLs
- * carry the key, so they are never logged or reported.
+ * Reports each run of a scheduled task to UptimeBovine, which alerts when a task fails, runs long or misses a run, and
+ * remembers every task that reports, so `uptimebovine:sync` can list them. Nothing is sent while
+ * `UptimeBovineApi::applicationUrl()` is null (outside production, or without a key). Nothing here (the cache
+ * included) can stop or fail the task.
  */
 class ScheduledTaskReporter
 {
@@ -29,6 +27,13 @@ class ScheduledTaskReporter
     /** A refused call (a revoked key, the task limit) is logged at most this often per status. */
     private const REFUSAL_LOG_SECONDS = 3600;
 
+    /** @var array<string, Event> Every task that reports, by its name. */
+    private array $tasks = [];
+
+    public function __construct(private UptimeBovineApi $api)
+    {
+    }
+
     /**
      * Report the event's runs under the task name: start, then end or fail, under one run id. A task run in the
      * background finishes in another process, which cannot know the run id, so it reports once, when it ends. Both
@@ -36,6 +41,7 @@ class ScheduledTaskReporter
      */
     public function attach(Event $event, string $taskName): Event
     {
+        $this->tasks[$taskName] = $event;
         $runId = null;
 
         return $event
@@ -56,30 +62,41 @@ class ScheduledTaskReporter
     }
 
     /**
+     * Every task that reports, with its schedule, as UptimeBovine's task list takes them.
+     *
+     * @return list<array{name: string, schedule: string, timezone: string}>
+     */
+    public function tasks(): array
+    {
+        return collect($this->tasks)
+            ->map(fn (Event $event, string $taskName) => [
+                'name' => $taskName,
+                'schedule' => $event->getExpression(),
+                'timezone' => $this->api->timezoneName($event),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Send one call, with the task's schedule and exit code, swallowing any failure.
      */
     private function send(Event $event, string $taskName, string $path): void
     {
         try {
-            $key = config('services.uptimebovine.key');
-            $url = rtrim((string) config('services.uptimebovine.url'), '/');
+            $url = $this->api->applicationUrl();
 
-            // Over plain HTTP the key would cross the network in the clear.
-            if (! app()->isProduction() || blank($key) || ! str_starts_with($url, 'https://') || Cache::has(self::UNREACHABLE_CACHE_KEY)) {
+            if ($url === null || Cache::has(self::UNREACHABLE_CACHE_KEY)) {
                 return;
             }
 
-            $response = Http::acceptJson()
-                ->timeout(10)
-                ->connectTimeout(5)
-                ->withoutRedirecting()
+            $response = $this->api->request()
                 ->retry([2000, 5000], when: fn (Throwable $exception) => $this->isWorthRetrying($exception), throw: false)
-                ->withUserAgent(config('services.user_agent'))
                 ->withQueryParameters([
                     'schedule' => $event->getExpression(),
-                    'timezone' => $this->timezoneName($event),
+                    'timezone' => $this->api->timezoneName($event),
                 ])
-                ->post("{$url}/{$key}/{$path}", array_filter([
+                ->post("{$url}/{$path}", array_filter([
                     'exit_code' => $event->exitCode,
                 ], fn (?int $value) => $value !== null));
 
@@ -124,15 +141,5 @@ class ScheduledTaskReporter
     {
         return $exception instanceof ConnectionException
             || ($exception instanceof RequestException && $exception->response->status() === 503);
-    }
-
-    /**
-     * The IANA name of the timezone the event's schedule is read in.
-     */
-    private function timezoneName(Event $event): string
-    {
-        $timezone = $event->timezone ?: config('app.timezone');
-
-        return $timezone instanceof DateTimeZone ? $timezone->getName() : (string) $timezone;
     }
 }
