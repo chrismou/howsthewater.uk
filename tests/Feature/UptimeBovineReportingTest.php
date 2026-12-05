@@ -206,7 +206,7 @@ test('the task list sends every scheduled task with its schedule, and shows what
         return $request->method() === 'PUT'
             && $request->url() === 'https://uptimebovine.com/api/v1/app/uak_test'
             && $tasks->count() === count(app(Schedule::class)->events())
-            && $tasks->firstWhere('name', 'ingest:floods') === ['name' => 'ingest:floods', 'schedule' => '*/15 * * * *', 'timezone' => 'UTC']
+            && $tasks->firstWhere('name', 'ingest:floods') === ['name' => 'ingest:floods', 'schedule' => '12-59/15 * * * *', 'timezone' => 'UTC']
             && $tasks->firstWhere('name', 'ingest:weather')['schedule'] === '7 */3 * * *';
     });
 });

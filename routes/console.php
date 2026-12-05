@@ -12,7 +12,9 @@ Schedule::command('ingest:gauges --stations')->weeklyOn(1, '03:05')->reportToUpt
 Schedule::command('rivers:positions')->dailyAt('03:30')->reportToUptimeBovine('rivers:positions');
 Schedule::command('ingest:rainfall')->everyFifteenMinutes()->withoutOverlapping(30)->reportToUptimeBovine('ingest:rainfall');
 Schedule::command('ingest:rainfall --stations')->weeklyOn(1, '03:20')->reportToUptimeBovine('ingest:rainfall-stations');
-Schedule::command('ingest:floods')->everyFifteenMinutes()->withoutOverlapping(30)->reportToUptimeBovine('ingest:floods');
+// Three minutes before each quarter hour (12, 27, 42, 57), so it starts on time in its own scheduler pass rather
+// than waiting behind the ingests, and the quarter hour's regions:refresh still picks up what it changed.
+Schedule::command('ingest:floods')->cron('12-59/15 * * * *')->withoutOverlapping(30)->reportToUptimeBovine('ingest:floods');
 Schedule::command('ingest:floods --areas')->weeklyOn(1, '03:50')->reportToUptimeBovine('ingest:floods-areas');
 // Off the quarter hour, so it starts on time in its own scheduler pass rather than waiting behind the ingests.
 Schedule::command('ingest:bathing-waters')->hourlyAt(5)->withoutOverlapping(60)->reportToUptimeBovine('ingest:bathing-waters');
