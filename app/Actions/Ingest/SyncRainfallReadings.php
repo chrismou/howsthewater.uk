@@ -44,6 +44,13 @@ class SyncRainfallReadings
      */
     private const ENVIRONMENT_AGENCY_CATCH_UPS_PER_RUN = 50;
 
+    /**
+     * Britain's record is about 80 mm in half an hour, so a 15 minute total
+     * above this (or below zero) is a faulty gauge, never rain. One such
+     * reading (19,992,130 mm) overflowed the column and failed every run.
+     */
+    private const MAX_PLAUSIBLE_MILLIMETRES = 100.0;
+
     public function __construct(private FloodMonitoringClient $client, private TimeSeriesClient $sepa, private RiversAndSeasClient $nrw)
     {
     }
@@ -174,11 +181,22 @@ class SyncRainfallReadings
     }
 
     /**
+     * Stores a gauge's readings, leaving out any no gauge could have measured.
+     *
      * @param  Collection<int, GaugeReadingData>  $readings
      */
     private function store(RainfallStation $station, Collection $readings): int
     {
-        $rows = $readings
+        [$plausible, $implausible] = $readings->partition(
+            fn (GaugeReadingData $reading) => $reading->value >= 0 && $reading->value <= self::MAX_PLAUSIBLE_MILLIMETRES,
+        );
+
+        foreach ($implausible as $reading) {
+            Log::warning("Rain gauge {$station->external_id} reported {$reading->value} mm at {$reading->measuredAt->toIso8601String()}, which was left out.");
+        }
+
+        $rows = $plausible
+            ->values()
             ->map(fn (GaugeReadingData $reading) => [
                 'rainfall_station_id' => $station->id,
                 'measured_at' => $reading->measuredAt,

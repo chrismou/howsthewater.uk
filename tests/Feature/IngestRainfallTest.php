@@ -81,6 +81,29 @@ it('fetches readings only for rain gauges a spot uses', function () {
     Http::assertSent(fn ($request) => str_contains($request->url(), "id/measures/{$used->measure_id}/readings"));
 });
 
+it('leaves out a reading no rain gauge could have measured and keeps the rest', function () {
+    $faulty = RainfallStation::factory()->create();
+    $working = RainfallStation::factory()->create();
+    Spot::factory()->create(['rainfall_station_id' => $faulty->id]);
+    Spot::factory()->create(['rainfall_station_id' => $working->id]);
+
+    Http::fake([
+        'environment.data.gov.uk/flood-monitoring/data/readings*' => Http::response(environmentAgencyLatestReadings([$faulty->measure_id => 0.2, $working->measure_id => 0.6])),
+        "environment.data.gov.uk/flood-monitoring/id/measures/{$faulty->measure_id}/*" => Http::response(['items' => [
+            ['dateTime' => now()->subMinutes(45)->toIso8601String(), 'value' => 19992130],
+            ['dateTime' => now()->subMinutes(30)->toIso8601String(), 'value' => -1],
+            ['dateTime' => now()->subMinutes(15)->toIso8601String(), 'value' => 0.2],
+        ]]),
+        'environment.data.gov.uk/*' => Http::response(['items' => [
+            ['dateTime' => now()->subMinutes(15)->toIso8601String(), 'value' => 0.6],
+        ]]),
+    ]);
+
+    expect(app(SyncRainfallReadings::class)->handle())->toBe(['stations' => 2, 'readings' => 2, 'retired' => 0])
+        ->and($faulty->readings()->pluck('millimetres')->all())->toBe([0.2])
+        ->and($working->readings()->pluck('millimetres')->all())->toBe([0.6]);
+});
+
 it('retires a rain gauge that never reports so the spot can be relinked', function () {
     $silent = RainfallStation::factory()->create(['latitude' => 53.91, 'longitude' => -1.80]);
     $live = RainfallStation::factory()->create(['latitude' => 53.93, 'longitude' => -1.80]);
