@@ -62,7 +62,7 @@ export function initShareControls(): void {
                 label.textContent = 'Code copied';
             } catch {
                 source.select();
-                label.textContent = 'Press Ctrl+C to copy';
+                label.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Press Cmd+C to copy' : 'Press Ctrl+C to copy';
             }
 
             setTimeout(() => { label.textContent = restingLabel; }, 2000);
@@ -87,7 +87,7 @@ export function initShareControls(): void {
 
             preview.src = src;
             preview.height = Number(height);
-            code.value = embedTemplate.replace('{src}', src.replace(/&/g, '&amp;')).replace('{height}', height);
+            code.value = embedTemplate.replace('{src}', () => src.replace(/&/g, '&amp;')).replace('{height}', () => height);
         };
 
         switches.forEach((option) => {

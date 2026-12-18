@@ -13,7 +13,7 @@
     $versions = $example === null ? [] : [
         ['Card', 'The default: the status, where the place is, and the river level or bathing water classification.', $imageUrl, StatusEmbed::CARD_HEIGHT],
         ['Strip', 'Add ?size=strip for a short version that fits a sidebar or a list of places.', $imageUrl.'?size=strip', StatusEmbed::STRIP_HEIGHT],
-        ['Dark', 'Add ?theme=dark to either for dark pages. Both together: ?size=strip&theme=dark.', $imageUrl.'?theme=dark', StatusEmbed::CARD_HEIGHT],
+        ['Dark', 'Add ?theme=dark to either for dark pages. Both together: ?theme=dark&size=strip.', $imageUrl.'?theme=dark', StatusEmbed::CARD_HEIGHT],
     ];
 @endphp
 
@@ -54,7 +54,7 @@
                             <h3 class="text-sm font-semibold text-ink">A whole river</h3>
                             <p class="text-sm">A river's page gives one image listing its swimming spots, source to mouth, each with its own status.</p>
                             <img src="{{ $riverImageUrl }}" alt="Storm overflow status for the {{ $example->river->name }}, from {{ config('app.name') }}" width="{{ StatusEmbed::WIDTH }}"
-                                 height="{{ StatusEmbed::riverHeight($exampleRiverSpotCount) }}" loading="lazy" class="h-auto max-w-full">
+                                 height="{{ $exampleRiverHeight }}" loading="lazy" class="h-auto max-w-full">
                         </div>
                     </div>
                 </section>
@@ -69,7 +69,7 @@
 
             <section class="grid gap-3">
                 <h2 class="font-display text-lg font-semibold text-ink">How fresh it is</h2>
-                <p>The data is read every 15 minutes and the image is refreshed every 5. Some sites and apps keep their own copy of an image for longer, so every image carries the time its data is from. If that time looks old, open the page.</p>
+                <p>The data is read every 15 minutes, and the image follows within about 10. Some sites and apps keep their own copy of an image for longer, so every image carries the time its data is from. If that time looks old, open the page.</p>
             </section>
 
             <section class="grid gap-3">

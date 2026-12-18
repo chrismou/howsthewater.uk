@@ -7,7 +7,6 @@ use App\Models\BathingWater;
 use App\Models\Lake;
 use App\Models\Region;
 use App\Models\River;
-use App\Models\Spot;
 use App\Services\Conditions\StatusEmbeds;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -17,19 +16,17 @@ use Illuminate\Http\Response;
  */
 class StatusEmbedController extends Controller
 {
-    public function spot(Request $request, Region $region, River $river, Spot $spot, StatusEmbeds $embeds): Response
+    public function spot(Request $request, Region $region, string $river, string $spot, StatusEmbeds $embeds): Response
     {
-        abort_unless($spot->is_published, 404);
-        abort_if($river->isTributary(), 404);
+        $mainRiver = $this->mainRiver($region, $river);
+        $publishedSpot = $mainRiver->spots()->where('slug', $spot)->where('is_published', true)->firstOrFail();
 
-        return $this->svg($request, $embeds->forSpot($region, $river, $spot));
+        return $this->svg($request, $embeds->forSpot($region, $mainRiver, $publishedSpot));
     }
 
-    public function river(Request $request, Region $region, River $river, StatusEmbeds $embeds): Response
+    public function river(Request $request, Region $region, string $river, StatusEmbeds $embeds): Response
     {
-        abort_if($river->isTributary(), 404);
-
-        return $this->svg($request, $embeds->forRiver($region, $river), 'river');
+        return $this->svg($request, $embeds->forRiver($region, $this->mainRiver($region, $river)), 'river');
     }
 
     public function beach(Request $request, Region $region, BathingWater $beach, StatusEmbeds $embeds): Response
@@ -43,9 +40,19 @@ class StatusEmbedController extends Controller
     }
 
     /**
+     * The river by its slug in the region, without the centreline that route binding would load, as the image never
+     * draws it and any page on the web can ask for one. Tributaries have no pages, so no image either.
+     */
+    private function mainRiver(Region $region, string $slug): River
+    {
+        return $region->rivers()->main()->withoutCentreline()->where('slug', $slug)->firstOrFail();
+    }
+
+    /**
      * The image, kept out of search results (a dated status should not sit in image search) and allowed nothing but
-     * its own inline styles. `size=strip` gives the short form and `theme=dark` the dark one; anything else is the
-     * light card. A place the summaries do not hold yet has no image.
+     * its own markup (sandboxed, should someone open it directly), and allowed to show on any other site. `size=strip`
+     * gives the short form and `theme=dark` the dark one; anything else is the light card. A place the summaries do
+     * not hold yet has no image.
      */
     private function svg(Request $request, ?StatusEmbed $embed, ?string $layout = null): Response
     {
@@ -58,7 +65,8 @@ class StatusEmbedController extends Controller
         ], 200, [
             'Content-Type' => 'image/svg+xml; charset=UTF-8',
             'X-Robots-Tag' => 'noindex',
-            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'",
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+            'Cross-Origin-Resource-Policy' => 'cross-origin',
         ]);
     }
 }

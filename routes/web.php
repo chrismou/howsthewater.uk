@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RedirectToCanonicalStatusImage;
 use App\Http\Controllers\BeachController;
 use App\Http\Controllers\EmbedController;
 use App\Http\Controllers\FeedController;
@@ -56,7 +57,8 @@ Route::get('/search', SearchController::class)->name('search')->middleware(['thr
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap')->middleware('cache.headers:public;max_age=3600');
 
-// Places that moved region or were renamed, with their spills pages and feeds, before the routes that would 404 them.
+// Places that moved region or were renamed, with their spills pages, feeds and status images (whose code sits on other
+// sites for years), before the routes that would 404 them.
 $movedPlaces = [
     '/thames-valley/lakes/hampstead-heath-ponds' => '/london/lakes/hampstead-heath',
     '/thames-valley/lakes/the-serpentine' => '/london/lakes/the-serpentine',
@@ -64,7 +66,7 @@ $movedPlaces = [
 ];
 
 foreach ($movedPlaces as $from => $to) {
-    foreach (['', '/spills', '/feed'] as $suffix) {
+    foreach (['', '/spills', '/feed', '/status.svg'] as $suffix) {
         Route::permanentRedirect($from.$suffix, $to.$suffix);
     }
 }
@@ -103,9 +105,9 @@ Route::scopeBindings()->group(function () use ($pageCaching) {
     });
 
     // Each place's status as an image for other sites to embed, cached like the pages and not rate limited, as one
-    // club page sends every visitor here. The river's comes before the spot route, which would take "status.svg" as
-    // a spot slug.
-    Route::middleware($pageCaching)->group(function () {
+    // club page sends every visitor here. Any parameter but the image's own redirects to its one address first, so
+    // the edge keeps one copy. The river's comes before the spot route, which would take "status.svg" as a spot slug.
+    Route::middleware([RedirectToCanonicalStatusImage::class, $pageCaching])->group(function () {
         Route::get('/{region}/beaches/{beach}/status.svg', [StatusEmbedController::class, 'beach'])->name('beaches.status');
         Route::get('/{region}/lakes/{lake}/status.svg', [StatusEmbedController::class, 'lake'])->name('lakes.status');
         Route::get('/{region}/rivers/{river}/status.svg', [StatusEmbedController::class, 'river'])->name('rivers.status');

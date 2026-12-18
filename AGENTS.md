@@ -769,7 +769,7 @@ replacing the local database with a copy of live rather than backfilling.
   (`components/weather-card`, from `PlaceWeather`), with a line icon per hour (`components/weather-icon`, one per
   group of WMO codes from `WeatherCode::icon()`, the moon instead of the sun after sunset) and end with general advice for getting in the water (`components/before-you-go`, by kind of
   place), which says what to check and never whether a place is safe.
-- Status images for other sites to embed (`plans/status-embeds.md`): every spot, river, beach and lake has an SVG at
+- Status images for other sites to embed: every spot, river, beach and lake has an SVG at
   `.../status.svg` (`spots.status`, `rivers.status`, `beaches.status`, `lakes.status`; `StatusEmbedController`,
   `StatusEmbeds`, `StatusEmbed`, `embeds/status`), meant for a swimming club or river group to show with a plain
   `<img>` wrapped in a link to the place's page, which is the only credit asked for. It says what the page says in the
@@ -779,9 +779,15 @@ replacing the local database with a copy of live rather than backfilling.
   the dark one (an SVG in an `<img>` follows the visitor's system, not the host page); a river's lists its swimming
   spots, source to mouth, eight at most (`StatusEmbed::riverHeight()` gives the height the copied code states). Out of
   date data, half or more monitors offline, no monitors matched and a region without overflow data each have their own
-  grey wording, never green. It reads only the cached region summaries, is cached like a page, is not rate limited
-  (one club page sends every visitor), and sends `X-Robots-Tag: noindex` and a CSP. Text cannot be measured in an SVG,
-  so names are cut by length and the band spans the image. Wales shows its overflow status like any
+  grey wording, never green, on spots, beaches, lakes and each row of a river's image alike (`WaterBodySummary`
+  carries `nearbyOfflineCount` for it); a river's own line follows its page's headline. It reads only the cached
+  region summary, once per image, and binds the river without its centreline, is cached like a page, is not rate
+  limited (one club page sends every visitor), and sends `X-Robots-Tag: noindex`, a sandboxing CSP and
+  `Cross-Origin-Resource-Policy: cross-origin` (so other sites may show it; nginx adds `nosniff`). The edge keeps a
+  copy per address, so `RedirectToCanonicalStatusImage` 301s any other parameter, or order of them, to the image's one
+  address before a model is looked up (`theme=dark` then `size=strip`, as `share.ts` writes them). It prints the host from `app.url`,
+  never the request's. Text cannot be measured in an SVG, so names are cut by length and the band spans the image.
+  `$movedPlaces` redirects `status.svg` too, as the code sits on other sites for years. Wales shows its overflow status like any
   other region, though Welsh Water's map states no licence (the terms page says so). Flood warnings are left out, as
   SEPA states no licence for them. Place pages offer the code in `components/embed-snippet` (`#embed`, linked from `components/place-actions`;
   the alt text names the place, never its status, as it cannot change; Dark and Slim switches, shown by `share.ts`,

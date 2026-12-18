@@ -7,10 +7,12 @@ use App\Models\Lake;
 use App\Models\OverflowMonitor;
 use App\Models\Region;
 use App\Models\River;
+use App\Models\SpillEvent;
 use App\Models\Spot;
 use App\Services\Conditions\RegionSummaries;
 use App\Services\Conditions\SpotConditionsService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @return array{0: Region, 1: River, 2: Spot}
@@ -33,7 +35,8 @@ it('serves a spot\'s status as an svg image with the time its data is from', fun
         ->assertOk()
         ->assertHeader('Content-Type', 'image/svg+xml; charset=UTF-8')
         ->assertHeader('X-Robots-Tag', 'noindex')
-        ->assertHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'")
+        ->assertHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+        ->assertHeader('Cross-Origin-Resource-Policy', 'cross-origin')
         ->assertSee('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="'.StatusEmbed::CARD_HEIGHT.'"', false)
         ->assertSee('>Ilkley</text>', false)
         ->assertSee('River Wharfe, Yorkshire')
@@ -123,7 +126,7 @@ it('gives the short strip and the dark colours when asked', function () {
     [$region, $river, $spot] = embedSpot();
     OverflowMonitor::factory()->create(['river_id' => $river->id, 'river_metres' => 40000]);
 
-    $this->get(route('spots.status', [$region, $river, $spot]).'?size=strip&theme=dark')
+    $this->get(route('spots.status', [$region, $river, $spot]).'?theme=dark&size=strip')
         ->assertOk()
         ->assertSee('height="'.StatusEmbed::STRIP_HEIGHT.'"', false)
         ->assertSee('Ilkley, River Wharfe')
@@ -140,7 +143,7 @@ it('escapes names in the image and cuts long ones', function () {
 
     expect($svg)->toContain('River &lt;Aire&gt; &amp; Calder')
         ->not->toContain('<Aire>')
-        ->toContain('A very long name for a swimming spot tha...')
+        ->toContain('A very long name for a swimming sp...')
         ->and(simplexml_load_string($svg))->not->toBeFalse();
 });
 
@@ -255,4 +258,104 @@ it('offers Dark and Slim switches with the code, and no Slim on a river, whose i
         ->assertOk()
         ->assertSee('data-embed-option="theme=dark"', false)
         ->assertDontSee('data-embed-option="size=strip"', false);
+});
+
+it('leads a beach image with how few nearby monitors are reporting when half or more are offline', function () {
+    $region = Region::factory()->create(['name' => 'North West', 'slug' => 'north-west']);
+    $beach = BathingWater::factory()->create(['region_id' => $region->id, 'name' => 'St Annes', 'slug' => 'st-annes']);
+    OverflowMonitor::factory()->offline()->count(2)->create(['latitude' => $beach->latitude + 0.005, 'longitude' => $beach->longitude]);
+    OverflowMonitor::factory()->create(['latitude' => $beach->latitude + 0.006, 'longitude' => $beach->longitude]);
+
+    $this->get(route('beaches.status', [$region, $beach]))
+        ->assertOk()
+        ->assertSee('Only 1 of 3 nearby monitors is reporting')
+        ->assertDontSee('No spills reported nearby')
+        ->assertDontSee('#ddefe2');
+});
+
+it('never shows a green row on a river image for a spot with half or more of its monitors offline', function () {
+    [$region, $river] = embedSpot();
+    OverflowMonitor::factory()->offline()->count(2)->create(['river_id' => $river->id, 'river_metres' => 40000]);
+    OverflowMonitor::factory()->create(['river_id' => $river->id, 'river_metres' => 41000]);
+
+    $this->get(route('rivers.status', [$region, $river]))
+        ->assertOk()
+        ->assertSeeInOrder(['>Ilkley</text>', 'Only 1 of 3 reporting'], false)
+        ->assertDontSee('No upstream spills in 48h')
+        ->assertDontSee('#2f8a55');
+});
+
+it('says every monitor on a river is offline before any earlier spill, as the river page does', function () {
+    [$region, $river] = embedSpot();
+    $monitor = OverflowMonitor::factory()->offline()->create(['river_id' => $river->id, 'river_metres' => 40000]);
+    SpillEvent::factory()->create(['overflow_monitor_id' => $monitor->id, 'started_at' => now()->subHours(12), 'ended_at' => now()->subHours(10)]);
+
+    $this->get(route('rivers.status', [$region, $river]))
+        ->assertOk()
+        ->assertSee('Every monitor on the river is offline')
+        ->assertDontSee('Spilled in the last 48 hours');
+});
+
+it('keeps the image readable when a name carries a control character, and prints the site\'s own host', function () {
+    config(['app.url' => 'https://howsthewater.example']);
+    [$region, $river] = embedSpot();
+    Spot::factory()->create(['river_id' => $river->id, 'name' => "Burley\x0Bin-Wharfedale", 'slug' => 'burley', 'river_metres' => 60000]);
+
+    $svg = $this->get(route('rivers.status', [$region, $river]))->assertOk()->getContent();
+
+    expect(simplexml_load_string($svg))->not->toBeFalse()
+        ->and($svg)->toContain('Burleyin-Wharfedale')
+        ->toContain('>howsthewater.example</text>');
+});
+
+it('redirects a moved place\'s status image, as its code stays on other sites', function () {
+    $this->get('/thames-valley/lakes/the-serpentine/status.svg')
+        ->assertStatus(301)
+        ->assertRedirect('/london/lakes/the-serpentine/status.svg');
+});
+
+it('leads a lake image with how few nearby monitors are reporting when half or more are offline', function () {
+    $region = Region::factory()->create(['name' => 'North West', 'slug' => 'north-west']);
+    $lake = Lake::factory()->create(['region_id' => $region->id, 'name' => 'Windermere', 'slug' => 'windermere']);
+    OverflowMonitor::factory()->offline()->create(['latitude' => $lake->latitude + 0.005, 'longitude' => $lake->longitude]);
+    OverflowMonitor::factory()->create(['latitude' => $lake->latitude + 0.006, 'longitude' => $lake->longitude]);
+
+    $this->get(route('lakes.status', [$region, $lake]))
+        ->assertOk()
+        ->assertSee('Only 1 of 2 nearby monitors is reporting')
+        ->assertDontSee('#ddefe2');
+});
+
+it('redirects any parameter but the image\'s own to its one address, so the edge keeps one copy', function (string $query, string $canonical) {
+    [$region, $river, $spot] = embedSpot();
+    $address = route('spots.status', [$region, $river, $spot]);
+
+    $this->get("{$address}?{$query}")
+        ->assertStatus(301)
+        ->assertRedirect($address.$canonical)
+        ->assertHeader('Cache-Control', 'max-age=86400, public');
+})->with([
+    'a stray parameter' => ['x=1', ''],
+    'a stray parameter beside a real one' => ['theme=dark&v=2', '?theme=dark'],
+    'a value that means the default' => ['size=card', ''],
+    'the other order' => ['size=strip&theme=dark', '?theme=dark&size=strip'],
+]);
+
+it('serves the image at its own addresses without a redirect, and drops size from a river\'s', function () {
+    [$region, $river, $spot] = embedSpot();
+
+    $this->get(route('spots.status', [$region, $river, $spot]))->assertOk();
+    $this->get(route('spots.status', [$region, $river, $spot]).'?theme=dark&size=strip')->assertOk();
+    $this->get(route('rivers.status', [$region, $river]).'?theme=dark')->assertOk();
+    $this->get(route('rivers.status', [$region, $river]).'?size=strip')
+        ->assertStatus(301)
+        ->assertRedirect(route('rivers.status', [$region, $river]));
+});
+
+it('redirects a stray parameter before looking anything up', function () {
+    DB::enableQueryLog();
+
+    $this->get('/nowhere/rivers/none/status.svg?x=1')->assertStatus(301)->assertRedirect(url('/nowhere/rivers/none/status.svg'));
+
+    expect(DB::getQueryLog())->toBeEmpty();
 });
