@@ -61,7 +61,7 @@ class SitemapController extends Controller
             ->concat($this->placeSpillsPages($spots, $beaches, $lakes, $spotTimes))
             // Dated by the overflow's latest spill: feeds confirm every monitor each poll, which changes nothing on the page.
             ->concat($this->overflowPages($regions, $regionOverflows)->map(fn (OverflowMonitor $monitor) => $this->url(route('overflows.show', $monitor), $monitor->latest_event_ended_at ?? $monitor->latest_event_started_at)))
-            ->concat(collect(['about', 'terms', 'privacy'])->map(fn (string $page) => $this->url(route($page), Carbon::parse(config("app.pages_updated.{$page}"), config('app.display_timezone', 'Europe/London')))));
+            ->concat(collect(['about', 'terms', 'privacy', 'embed'])->map(fn (string $page) => $this->url(route($page), Carbon::parse(config("app.pages_updated.{$page}"), config('app.display_timezone', 'Europe/London')))));
 
         return response()->view('sitemap', ['urls' => $urls], 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }

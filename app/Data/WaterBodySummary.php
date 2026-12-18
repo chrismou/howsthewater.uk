@@ -27,6 +27,7 @@ final readonly class WaterBodySummary
         public int $nearbyMonitorCount,
         public ?Carbon $overflowDataUpdatedAt,
         public ?Carbon $increasedRiskUntil = null,
+        public int $nearbyOfflineCount = 0,
     ) {
     }
 
@@ -46,6 +47,7 @@ final readonly class WaterBodySummary
             nearbyMonitorCount: $conditions->overflows->monitors->count(),
             overflowDataUpdatedAt: $conditions->overflows->dataUpdatedAt,
             increasedRiskUntil: self::increasedRiskUntil(collect([$conditions->bathingWater])),
+            nearbyOfflineCount: $conditions->overflows->offlineCount,
         );
     }
 
@@ -63,6 +65,7 @@ final readonly class WaterBodySummary
             nearbyMonitorCount: $conditions->overflows->monitors->count(),
             overflowDataUpdatedAt: $conditions->overflows->dataUpdatedAt,
             increasedRiskUntil: self::increasedRiskUntil($conditions->bathingWaters),
+            nearbyOfflineCount: $conditions->overflows->offlineCount,
         );
     }
 

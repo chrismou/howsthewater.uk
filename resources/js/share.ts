@@ -1,6 +1,6 @@
 /**
- * The share button on place pages, and the button that loads the rest of
- * the overflows table. On a touch screen with a share sheet the button
+ * The share button on place pages, the button that copies a place's embed
+ * code, and the button that loads the rest of the overflows table. On a touch screen with a share sheet the button
  * shares the page; elsewhere (most desktops) it copies the link.
  */
 export function initShareControls(): void {
@@ -42,6 +42,66 @@ export function initShareControls(): void {
 
             setTimeout(() => { label.textContent = restingLabel; }, 2000);
         });
+    });
+
+    // Copies the embed code beside it (components/embed-snippet). Shown only here, as it does nothing without script.
+    document.querySelectorAll<HTMLElement>('[data-copy-text]').forEach((button) => {
+        const label = button.querySelector<HTMLElement>('[data-copy-text-label]');
+        const source = document.getElementById(button.dataset.copyText ?? '');
+
+        if (!label || !(source instanceof HTMLTextAreaElement)) {
+            return;
+        }
+
+        const restingLabel = label.textContent;
+        button.hidden = false;
+
+        button.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(source.value);
+                label.textContent = 'Code copied';
+            } catch {
+                source.select();
+                label.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Press Cmd+C to copy' : 'Press Ctrl+C to copy';
+            }
+
+            setTimeout(() => { label.textContent = restingLabel; }, 2000);
+        });
+    });
+
+    // The Dark and Slim switches beside it: each adds its parameter to the image's address, in the preview and the code.
+    document.querySelectorAll<HTMLTextAreaElement>('textarea[data-embed-template]').forEach((code) => {
+        const section = code.closest('section');
+        const preview = section?.querySelector<HTMLImageElement>('[data-embed-preview]');
+        const switches = [...(section?.querySelectorAll<HTMLInputElement>('[data-embed-option]') ?? [])];
+        const { embedTemplate, embedImage, embedHeight, embedStripHeight } = code.dataset;
+
+        if (!preview || !embedTemplate || !embedImage || !embedHeight || !embedStripHeight) {
+            return;
+        }
+
+        const update = (): void => {
+            const options = switches.filter((option) => option.checked).map((option) => option.dataset.embedOption ?? '');
+            const src = options.length === 0 ? embedImage : `${embedImage}?${options.join('&')}`;
+            const height = options.includes('size=strip') ? embedStripHeight : embedHeight;
+
+            preview.src = src;
+            preview.height = Number(height);
+            code.value = embedTemplate.replace('{src}', () => src.replace(/&/g, '&amp;')).replace('{height}', () => height);
+        };
+
+        switches.forEach((option) => {
+            const label = option.closest('label');
+
+            if (label) {
+                label.hidden = false;
+            }
+
+            option.addEventListener('change', update);
+        });
+
+        // A reloaded page can keep the switches as they were left.
+        update();
     });
 
     document.querySelectorAll<HTMLElement>('[data-more-monitors]').forEach((control) => {

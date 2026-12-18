@@ -322,7 +322,7 @@ The site reports what monitors say; it never claims water is safe or clean. Keep
   (`components/region-card`, also used on the home page), so the menus work without JavaScript. The regions and places
   come from `NavigationMenus::menusJson()`, embedded once per page as `#nav-menus`, and `nav.ts` builds each menu from it
   when it first opens, so the header stays small and the content comes early in the HTML. The hub routes, `/about`,
-  `/privacy`, `/terms`, `/search`, `/swimming` and `/levels` sit before `/{region}`, so `Region::RESERVED_SLUGS` lists them and saving a region
+  `/privacy`, `/terms`, `/embed`, `/search`, `/swimming` and `/levels` sit before `/{region}`, so `Region::RESERVED_SLUGS` lists them and saving a region
   with one throws. `RegionSummary` carries each region's beaches and lakes as plain `WaterBodySummary` values for the
   Beaches and Lakes hubs.
 - RSS feeds for each spot, river, beach and lake (`spots.feed`, `rivers.feed`, `beaches.feed`, `lakes.feed`, at
@@ -769,6 +769,30 @@ replacing the local database with a copy of live rather than backfilling.
   (`components/weather-card`, from `PlaceWeather`), with a line icon per hour (`components/weather-icon`, one per
   group of WMO codes from `WeatherCode::icon()`, the moon instead of the sun after sunset) and end with general advice for getting in the water (`components/before-you-go`, by kind of
   place), which says what to check and never whether a place is safe.
+- Status images for other sites to embed: every spot, river, beach and lake has an SVG at
+  `.../status.svg` (`spots.status`, `rivers.status`, `beaches.status`, `lakes.status`; `StatusEmbedController`,
+  `StatusEmbeds`, `StatusEmbed`, `embeds/status`), meant for a swimming club or river group to show with a plain
+  `<img>` wrapped in a link to the place's page, which is the only credit asked for. It says what the page says in the
+  page's words and pill colours: the overflow state across a band, then on the card (the default, 360 by 164) how many
+  overflows are monitored and the level or classification, always with "As of" the data's time and the site's host,
+  as other sites keep images longer than the cache headers allow. `?size=strip` gives the short form and `?theme=dark`
+  the dark one (an SVG in an `<img>` follows the visitor's system, not the host page); a river's lists its swimming
+  spots, source to mouth, eight at most (`StatusEmbed::riverHeight()` gives the height the copied code states). Out of
+  date data, half or more monitors offline, no monitors matched and a region without overflow data each have their own
+  grey wording, never green, on spots, beaches, lakes and each row of a river's image alike (`WaterBodySummary`
+  carries `nearbyOfflineCount` for it); a river's own line follows its page's headline. It reads only the cached
+  region summary, once per image, and binds the river without its centreline, is cached like a page, is not rate
+  limited (one club page sends every visitor), and sends `X-Robots-Tag: noindex`, a sandboxing CSP and
+  `Cross-Origin-Resource-Policy: cross-origin` (so other sites may show it; nginx adds `nosniff`). The edge keeps a
+  copy per address, so `RedirectToCanonicalStatusImage` 301s any other parameter, or order of them, to the image's one
+  address before a model is looked up (`theme=dark` then `size=strip`, as `share.ts` writes them). It prints the host from `app.url`,
+  never the request's. Text cannot be measured in an SVG, so names are cut by length and the band spans the image.
+  `$movedPlaces` redirects `status.svg` too, as the code sits on other sites for years. Wales shows its overflow status like any
+  other region, though Welsh Water's map states no licence (the terms page says so). Flood warnings are left out, as
+  SEPA states no licence for them. Place pages offer the code in `components/embed-snippet` (`#embed`, linked from `components/place-actions`;
+  the alt text names the place, never its status, as it cannot change; Dark and Slim switches, shown by `share.ts`,
+  rewrite the preview and the code, with no Slim on a river), and `/embed` (`EmbedController`, in
+  `Region::RESERVED_SLUGS`, dated by `app.pages_updated.embed`) explains it with a live example.
 - Spot, beach and lake pages share `components/place-actions`: share (copy link on desktops; `share.ts` switches to the
   share sheet on touch screens that have one), RSS feed, and open in OpenStreetMap and Google Maps, as a two by two grid
   on phones.
@@ -812,7 +836,7 @@ replacing the local database with a copy of live rather than backfilling.
   (`LevelSummary::usualPhrase()`), never "typical range". The level card also gives the usual range as one plain
   sentence naming the river (or lake) and gauge, with what that agency's range means (`components/level-card`,
   `water`), as search engines quote such a sentence for "river level" searches. The API keeps its `within typical range` values. `/about` explains the sources and methods; keep it in step with Data sources below.
-- `/about`, `/privacy` and `/terms` show a "Last updated" date from `app.pages_updated`, which also goes into their
+- `/about`, `/privacy`, `/terms` and `/embed` show a "Last updated" date from `app.pages_updated`, which also goes into their
   `dateModified` and sitemap `lastmod`. Bump a page's date whenever its content changes. Other pages' `lastmod` and
   `dateModified` are the newest of their overflow, level and rain data (`SpotSummary::latestDataAt()`), so places
   without overflow data still carry one.

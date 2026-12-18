@@ -1,9 +1,10 @@
 {{--
     Share (or copy link), the place's RSS feed and links to open it in OpenStreetMap and Google Maps, for a place's
-    page header. Phones get a two by two grid with shorter map labels; wider screens one row. The share button copies
+    page header, then a link down to the page's embed code where it has one (embed). Phones get a two by two grid
+    with shorter map labels and the embed link across both columns; wider screens one row. The share button copies
     the link until share.ts finds a touch screen with a share sheet, where it becomes "Share".
 --}}
-@props(['latitude', 'longitude', 'label', 'feed' => null, 'feedTitle' => null])
+@props(['latitude', 'longitude', 'label', 'feed' => null, 'feedTitle' => null, 'embed' => false])
 
 @php
     $buttonClasses = 'inline-flex h-11 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm text-ink hover:border-muted focus:outline-none focus:ring-1 focus:ring-accent';
@@ -30,4 +31,10 @@
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
         <span><span class="hidden sm:inline">Open in </span>Google Maps</span>
     </a>
+    @if ($embed)
+        <a href="#embed" class="{{ $buttonClasses }} col-span-2 justify-center sm:col-span-1 sm:justify-start">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/></svg>
+            <span>Embed<span class="sr-only"> {{ $label }}'s status on your own site</span></span>
+        </a>
+    @endif
 </div>

@@ -44,7 +44,7 @@
             @endif
             <x-place-summary class="mt-3" :headline="app(\App\Services\Conditions\PlaceHeadline::class)->forLake($conditions, $weather)" :region="$region" />
         </div>
-        <x-place-actions :latitude="$lake->latitude" :longitude="$lake->longitude" :label="$lake->name" :feed="route('lakes.feed', [$region, $lake])" />
+        <x-place-actions :latitude="$lake->latitude" :longitude="$lake->longitude" :label="$lake->name" :feed="route('lakes.feed', [$region, $lake])" embed />
     </div>
 
     <section class="mb-8 rounded-lg border border-line bg-surface p-5">
@@ -140,6 +140,8 @@
     <x-nearby-overflows id="overflows" :overflows="$overflows" :region="$region" :all-url="route('lakes.spills', [$region, $lake])" class="mt-10 scroll-mt-24" />
 
     <x-before-you-go kind="lake" />
+
+    <x-embed-snippet :page-url="route('lakes.show', [$region, $lake])" :image-url="route('lakes.status', [$region, $lake])" :label="$lake->name" />
 
     <x-nearby-places :nearby="$nearby" />
 </x-layouts.app>

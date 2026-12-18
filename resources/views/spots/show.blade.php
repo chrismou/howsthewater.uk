@@ -79,7 +79,7 @@
             <x-place-summary class="mt-3" :headline="app(\App\Services\Conditions\PlaceHeadline::class)->forSpot($conditions, $weather)" :region="$spot->river->region" />
         </div>
         <x-place-actions :latitude="$spot->latitude" :longitude="$spot->longitude" :label="$spot->name" :feed="route('spots.feed', [$spot->river->region, $spot->river, $spot])"
-                         feed-title="Follow overflows upstream and flood warnings in a feed reader" />
+                         feed-title="Follow overflows upstream and flood warnings in a feed reader" embed />
     </div>
 
     @if ($conditions->floodWarnings->isNotEmpty())
@@ -249,6 +249,9 @@
     </section>
 
     <x-before-you-go kind="river" />
+
+    <x-embed-snippet :page-url="route('spots.show', [$spot->river->region, $spot->river, $spot])" :image-url="route('spots.status', [$spot->river->region, $spot->river, $spot])"
+                     :label="$spot->name.', '.$spot->river->name" />
 
     <x-nearby-places :nearby="$nearby" />
 </x-layouts.app>

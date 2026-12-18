@@ -134,4 +134,20 @@ enum SpillRecency: string
             self::NotCovered => 'Overflow data not available here yet',
         };
     }
+
+    /**
+     * A few words for a swimming spot's row in a river's status image, saying where as the spot's own label does.
+     */
+    public function briefLabel(): string
+    {
+        return match ($this) {
+            self::DischargingNow => 'Discharging upstream',
+            self::Within24Hours => 'Upstream spill in last 24h',
+            self::Within48Hours => 'Upstream spill in last 48h',
+            self::None => 'No upstream spills in 48h',
+            self::Offline => 'Monitors offline',
+            self::NoData => 'No monitored overflows',
+            self::NotCovered => 'Not available yet',
+        };
+    }
 }
