@@ -21,6 +21,11 @@ return [
     // The API under /api/v1 answers 404 until this is on: it is not released yet.
     'api_enabled' => (bool) env('API_ENABLED', false),
 
+    // How long the edge keeps a status image (embeds) before fetching it again, in seconds. It may serve the old copy
+    // for a minute more while it does, so an image is at most this plus a minute behind the pages. Raise it if the
+    // images ever send the server more requests than it should take.
+    'status_image_cache_seconds' => max(0, (int) env('STATUS_IMAGE_CACHE_SECONDS', 120)),
+
     // When the about and legal pages last changed: shown on each page, in its dateModified and in the sitemap. Bump a
     // date whenever that page's content changes.
     'pages_updated' => [

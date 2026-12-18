@@ -781,7 +781,8 @@ replacing the local database with a copy of live rather than backfilling.
   date data, half or more monitors offline, no monitors matched and a region without overflow data each have their own
   grey wording, never green, on spots, beaches, lakes and each row of a river's image alike (`WaterBodySummary`
   carries `nearbyOfflineCount` for it); a river's own line follows its page's headline. It reads only the cached
-  region summary, once per image, and binds the river without its centreline, is cached like a page, is not rate
+  region summary, once per image, and binds the river without its centreline, is kept at the edge for `STATUS_IMAGE_CACHE_SECONDS` (120, and a minute more
+  stale while it refetches, set by the controller and not `$pageCaching`; raise it if images ever load the server), is not rate
   limited (one club page sends every visitor), and sends `X-Robots-Tag: noindex`, a sandboxing CSP and
   `Cross-Origin-Resource-Policy: cross-origin` (so other sites may show it; nginx adds `nosniff`). The edge keeps a
   copy per address, so `RedirectToCanonicalStatusImage` 301s any other parameter, or order of them, to the image's one

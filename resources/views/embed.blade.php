@@ -69,7 +69,7 @@
 
             <section class="grid gap-3">
                 <h2 class="font-display text-lg font-semibold text-ink">How fresh it is</h2>
-                <p>The data is read every 15 minutes, and the image follows within about 10. Some sites and apps keep their own copy of an image for longer, so every image carries the time its data is from. If that time looks old, open the page.</p>
+                <p>The water companies publish every 15 to 20 minutes and we read their feeds every 15, so the time on the image can be half an hour or more behind the clock. The image itself follows our pages within a few minutes. Some sites and apps keep their own copy of an image for longer, so every image carries the time its data is from. If that time looks old, open the page.</p>
             </section>
 
             <section class="grid gap-3">

@@ -104,10 +104,11 @@ Route::scopeBindings()->group(function () use ($pageCaching) {
         Route::get('/{region}/spills/rows/{list}', [SpillsController::class, 'regionRows'])->whereIn('list', ['discharging', 'near', 'recent'])->name('spills.region.rows');
     });
 
-    // Each place's status as an image for other sites to embed, cached like the pages and not rate limited, as one
-    // club page sends every visitor here. Any parameter but the image's own redirects to its one address first, so
-    // the edge keeps one copy. The river's comes before the spot route, which would take "status.svg" as a spot slug.
-    Route::middleware([RedirectToCanonicalStatusImage::class, $pageCaching])->group(function () {
+    // Each place's status as an image for other sites to embed, cached at the edge for a time the controller sets
+    // (shorter than a page's) and not rate limited, as one club page sends every visitor here. Any parameter but the
+    // image's own redirects to its one address first, so the edge keeps one copy. The river's comes before the spot
+    // route, which would take "status.svg" as a spot slug.
+    Route::middleware(RedirectToCanonicalStatusImage::class)->group(function () {
         Route::get('/{region}/beaches/{beach}/status.svg', [StatusEmbedController::class, 'beach'])->name('beaches.status');
         Route::get('/{region}/lakes/{lake}/status.svg', [StatusEmbedController::class, 'lake'])->name('lakes.status');
         Route::get('/{region}/rivers/{river}/status.svg', [StatusEmbedController::class, 'river'])->name('rivers.status');
