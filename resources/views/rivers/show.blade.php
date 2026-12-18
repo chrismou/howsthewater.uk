@@ -215,4 +215,7 @@
             </p>
         </section>
     @endif
+
+    <x-embed-snippet :page-url="route('rivers.show', [$river->region, $river])" :image-url="route('rivers.status', [$river->region, $river])" :label="$river->name"
+                     :height="\App\Data\StatusEmbed::riverHeight($summary->spots->count())" :slim="false" />
 </x-layouts.app>

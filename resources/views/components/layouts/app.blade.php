@@ -233,6 +233,7 @@
                 <h2 class="text-xs font-semibold uppercase tracking-[0.08em] text-ground/70 dark:text-muted">About</h2>
                 <ul class="mt-2">
                     <li><a href="{{ route('about') }}" class="inline-block py-2 hover:underline sm:py-1">About the data</a></li>
+                    <li><a href="{{ route('embed') }}" class="inline-block py-2 hover:underline sm:py-1">Embed a status image</a></li>
                     <li><a href="{{ route('terms') }}" class="inline-block py-2 hover:underline sm:py-1">Terms of use</a></li>
                     <li><a href="{{ route('privacy') }}" class="inline-block py-2 hover:underline sm:py-1">Privacy</a></li>
                     @if ($analyticsId)

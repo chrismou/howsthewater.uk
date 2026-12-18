@@ -62,7 +62,7 @@
             </p>
             <x-place-summary class="mt-3" :headline="app(\App\Services\Conditions\PlaceHeadline::class)->forBeach($conditions, $weather)" :region="$region" />
         </div>
-        <x-place-actions :latitude="$beach->latitude" :longitude="$beach->longitude" :label="$beach->name" :feed="route('beaches.feed', [$region, $beach])" />
+        <x-place-actions :latitude="$beach->latitude" :longitude="$beach->longitude" :label="$beach->name" :feed="route('beaches.feed', [$region, $beach])" embed />
     </div>
 
     <section class="mb-8 rounded-lg border border-line bg-surface p-5">
@@ -187,6 +187,8 @@
     <x-nearby-overflows id="overflows" :overflows="$overflows" :region="$region" :all-url="route('beaches.spills', [$region, $beach])" class="mt-10 scroll-mt-24" />
 
     <x-before-you-go kind="beach" />
+
+    <x-embed-snippet :page-url="route('beaches.show', [$region, $beach])" :image-url="route('beaches.status', [$region, $beach])" :label="$beach->name" />
 
     <x-nearby-places :nearby="$nearby" />
 </x-layouts.app>

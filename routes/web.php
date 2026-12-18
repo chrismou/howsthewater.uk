@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BeachController;
+use App\Http\Controllers\EmbedController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LakeController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SpillsController;
 use App\Http\Controllers\SpotController;
+use App\Http\Controllers\StatusEmbedController;
 use App\Http\Controllers\SwimmingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +37,7 @@ Route::middleware($pageCaching)->group(function () {
     Route::view('/about', 'about')->name('about');
     Route::view('/privacy', 'privacy')->name('privacy');
     Route::view('/terms', 'terms')->name('terms');
+    Route::get('/embed', EmbedController::class)->name('embed');
     Route::get('/spills', [SpillsController::class, 'index'])->name('spills.index');
     Route::get('/levels', [LevelsController::class, 'index'])->name('levels.index');
     Route::get('/swimming', SwimmingController::class)->name('swimming');
@@ -97,6 +100,16 @@ Route::scopeBindings()->group(function () use ($pageCaching) {
         Route::get('/{region}/rivers/{river}/{spot}/monitors', [SpotController::class, 'monitors'])->name('spots.monitors');
         // More rows for the spills pages' long lists, which show their first rows only.
         Route::get('/{region}/spills/rows/{list}', [SpillsController::class, 'regionRows'])->whereIn('list', ['discharging', 'near', 'recent'])->name('spills.region.rows');
+    });
+
+    // Each place's status as an image for other sites to embed, cached like the pages and not rate limited, as one
+    // club page sends every visitor here. The river's comes before the spot route, which would take "status.svg" as
+    // a spot slug.
+    Route::middleware($pageCaching)->group(function () {
+        Route::get('/{region}/beaches/{beach}/status.svg', [StatusEmbedController::class, 'beach'])->name('beaches.status');
+        Route::get('/{region}/lakes/{lake}/status.svg', [StatusEmbedController::class, 'lake'])->name('lakes.status');
+        Route::get('/{region}/rivers/{river}/status.svg', [StatusEmbedController::class, 'river'])->name('rivers.status');
+        Route::get('/{region}/rivers/{river}/{spot}/status.svg', [StatusEmbedController::class, 'spot'])->name('spots.status');
     });
 
     // A river listed under another region but running through this one (the Thames through London) redirects there.
