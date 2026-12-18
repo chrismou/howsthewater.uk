@@ -45,12 +45,27 @@ it('serves a spot\'s status as an svg image with the time its data is from', fun
         ->assertDontSee('safe');
 });
 
-it('lets the edge cache the image like a page', function () {
+it('lets the edge keep the image for two minutes and serve the old copy for a minute more while it refetches', function () {
     [$region, $river, $spot] = embedSpot();
 
     $cacheControl = $this->get(route('spots.status', [$region, $river, $spot]))->assertOk()->headers->get('Cache-Control');
 
-    expect($cacheControl)->toContain('public')->toContain('s-maxage=300');
+    expect($cacheControl)->toContain('public')->toContain('max-age=60')->toContain('s-maxage=120')->toContain('stale-while-revalidate=60');
+});
+
+it('keeps the image at the edge for as long as the setting says, and in browsers for a minute at most', function () {
+    config(['app.status_image_cache_seconds' => 900]);
+    [$region, $river, $spot] = embedSpot();
+
+    $cacheControl = $this->get(route('rivers.status', [$region, $river]))->assertOk()->headers->get('Cache-Control');
+
+    expect($cacheControl)->toContain('max-age=60')->toContain('s-maxage=900')->toContain('stale-while-revalidate=60');
+});
+
+it('never marks a missing image as cacheable', function () {
+    [$region] = embedSpot();
+
+    expect($this->get('/yorkshire/rivers/nowhere/status.svg')->assertNotFound()->headers->get('Cache-Control'))->not->toContain('public');
 });
 
 it('says in the image when an overflow is discharging upstream', function () {

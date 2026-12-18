@@ -16,6 +16,11 @@ use Illuminate\Http\Response;
  */
 class StatusEmbedController extends Controller
 {
+    /**
+     * How long the edge may go on serving an image past its time while it fetches the next one.
+     */
+    private const STALE_SECONDS = 60;
+
     public function spot(Request $request, Region $region, string $river, string $spot, StatusEmbeds $embeds): Response
     {
         $mainRiver = $this->mainRiver($region, $river);
@@ -52,11 +57,15 @@ class StatusEmbedController extends Controller
      * The image, kept out of search results (a dated status should not sit in image search) and allowed nothing but
      * its own markup (sandboxed, should someone open it directly), and allowed to show on any other site. `size=strip`
      * gives the short form and `theme=dark` the dark one; anything else is the light card. A place the summaries do
-     * not hold yet has no image.
+     * not hold yet has no image. The edge keeps it for a shorter time than a page (app.status_image_cache_seconds),
+     * so it follows the data closely on the sites that show it.
      */
     private function svg(Request $request, ?StatusEmbed $embed, ?string $layout = null): Response
     {
         abort_if($embed === null, 404);
+
+        $edgeSeconds = (int) config('app.status_image_cache_seconds');
+        $browserSeconds = min(60, $edgeSeconds);
 
         return response()->view('embeds.status', [
             'embed' => $embed,
@@ -67,6 +76,7 @@ class StatusEmbedController extends Controller
             'X-Robots-Tag' => 'noindex',
             'Content-Security-Policy' => "default-src 'none'; sandbox",
             'Cross-Origin-Resource-Policy' => 'cross-origin',
+            'Cache-Control' => "public, max-age={$browserSeconds}, s-maxage={$edgeSeconds}, stale-while-revalidate=".self::STALE_SECONDS,
         ]);
     }
 }
