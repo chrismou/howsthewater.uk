@@ -33,6 +33,8 @@ Schedule::command('ingest:overflow-annual-returns')->monthlyOn(2, '05:10')->repo
 Schedule::command('ingest:overflow-spill-logs')->dailyAt('05:25')->withoutOverlapping(60)->runInBackground()->reportToUptimeBovine('ingest:overflow-spill-logs');
 // Natural Resources Wales asks that its data is not kept over a year.
 Schedule::command('nrw:prune')->dailyAt('04:40')->reportToUptimeBovine('nrw:prune');
+// Failed jobs can hold a contact form message (encrypted), which the privacy page says is deleted after 30 days.
+Schedule::command('queue:prune-failed --hours=720')->dailyAt('04:50')->reportToUptimeBovine('queue:prune-failed');
 // Every minute, so its one read per turn keeps an even pace; most runs find it is not yet due and exit.
 Schedule::command('ingest:sepa-bathing-samples')->everyMinute()->withoutOverlapping(5)->reportToUptimeBovine('ingest:sepa-bathing-samples');
 

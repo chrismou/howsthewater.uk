@@ -38,7 +38,7 @@ it('lists upstream overflows starting and stopping in the spot feed', function (
         ->assertOk()
         ->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8')
         ->assertSee('<title>Otley, River Wharfe - '.e(config('app.name')).'</title>', false)
-        ->assertSee('Not a statement that the water is safe or clean.')
+        ->assertSee('Storm overflows discharging upstream of Otley and Environment Agency flood warnings, as the monitors report them.')
         ->assertSeeInOrder([
             "spill-{$ongoing->id}-start",
             "spill-{$finished->id}-end",
@@ -170,7 +170,7 @@ it('lists nearby overflows, recent samples and increased pollution forecasts in 
         ->assertOk()
         ->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8')
         ->assertSee('<title>Blackpool North - '.e(config('app.name')).'</title>', false)
-        ->assertSee('Not a statement that the water is safe or clean.')
+        ->assertSee('Storm overflows discharging near Blackpool North, and Environment Agency bathing water samples')
         ->assertSee('Storm overflow UUP00001 started discharging, 1.1 km away')
         ->assertDontSee('UUP00002')
         ->assertSee("sample-{$recent->id}")

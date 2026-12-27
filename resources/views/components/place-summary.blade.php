@@ -34,6 +34,6 @@
     <p class="mt-2 text-xs text-muted">
         @if ($sources !== []){!! implode('. ', $sources) !!}. @endif
         <x-overflow-map-link :region="$region" />
-        <a href="{{ route('about') }}#limits" class="underline decoration-line underline-offset-2 hover:decoration-ink">Monitor data is not a safety check.</a>
+        <a href="{{ route('about') }}#limits" class="underline decoration-line underline-offset-2 hover:decoration-ink">What this data can miss</a>
     </p>
 </div>

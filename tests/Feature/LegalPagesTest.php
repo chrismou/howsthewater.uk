@@ -73,7 +73,7 @@ it('explains what the monitors record and links to the contact page, never showi
         ->assertSee('in the North East')
         ->assertSee('not how much it released')
         ->assertSee('12/24 method')
-        ->assertSee('href="https://mou.me/contact"', false)
+        ->assertSee('href="'.route('contact').'"', false)
         ->assertDontSee('contact@example.test')
         ->assertSee('<time datetime="', false)
         ->assertSee('"dateModified"', false);

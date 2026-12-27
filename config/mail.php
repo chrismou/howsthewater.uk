@@ -115,4 +115,8 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Where messages from the contact form are sent. Set only in the environment, so the address is not in the
+    // repository; while it is blank the form says a message could not be sent and logs an error.
+    'contact_to' => env('CONTACT_MAIL_TO'),
+
 ];

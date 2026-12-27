@@ -152,7 +152,8 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 # How's the Water
 
 Live storm overflow spills and river levels for swimming, paddling and fishing spots, by region (Yorkshire, Thames Valley, London, North West, North East, Midlands, East of England, South West, Wessex, South East, Scotland, Wales).
-The site reports what monitors say; it never claims water is safe or clean. Keep that distinction in all copy and labels.
+The site reports what monitors say; it never claims water is safe or clean. Keep to that by not making the claim, not by
+disclaiming it: the home page, `/about` and `/terms` say so once each, so never add "we cannot tell you whether water is safe" lines elsewhere.
 
 ## Architecture
 
@@ -322,7 +323,7 @@ The site reports what monitors say; it never claims water is safe or clean. Keep
   (`components/region-card`, also used on the home page), so the menus work without JavaScript. The regions and places
   come from `NavigationMenus::menusJson()`, embedded once per page as `#nav-menus`, and `nav.ts` builds each menu from it
   when it first opens, so the header stays small and the content comes early in the HTML. The hub routes, `/about`,
-  `/privacy`, `/terms`, `/embed`, `/search`, `/swimming` and `/levels` sit before `/{region}`, so `Region::RESERVED_SLUGS` lists them and saving a region
+  `/privacy`, `/terms`, `/embed`, `/contact`, `/search`, `/swimming` and `/levels` sit before `/{region}`, so `Region::RESERVED_SLUGS` lists them and saving a region
   with one throws. `RegionSummary` carries each region's beaches and lakes as plain `WaterBodySummary` values for the
   Beaches and Lakes hubs.
 - RSS feeds for each spot, river, beach and lake (`spots.feed`, `rivers.feed`, `beaches.feed`, `lakes.feed`, at
@@ -358,7 +359,8 @@ The site reports what monitors say; it never claims water is safe or clean. Keep
   listed. The header's Rivers, Beaches and Lakes menus come from `NavigationMenus`: plain arrays built once
   (rivers grouped by `catchment` via `Region::riversByCatchment()`, beaches by district), cached and rebuilt in
   place by `regions:refresh`, so pages never query per region for the menus. The search box queries `/search`.
-  Search, feeds and the API are rate limited per IP by the `public` limiter in `AppServiceProvider`.
+  Search, feeds and the API are rate limited per IP by the `public` limiter in `AppServiceProvider`, and the contact
+  form by its own (`contact`).
 - Listings read `RegionSummary` (plain-value `RiverSummary` and `SpotSummary` objects) from `RegionSummaries`. Ingest and
   positioning commands never rebuild caches themselves: they mark the regions they touched with `ChangedRegions`, and
   `regions:refresh` (scheduled last, every 15 minutes, `--all` on deploy, which never runs `cache:clear`) rewrites those regions' spot, beach and lake
@@ -731,8 +733,31 @@ replacing the local database with a copy of live rather than backfilling.
 - Build data for `data-*` attributes in a `@php` block and output with `{{ json_encode(...) }}`. Multi-line `@json(...)`
   inside attributes breaks the Blade compiler.
 - Use a plain hyphen for dashes in any user-facing text.
-- Pages never show an email address: contact links go to `https://mou.me/contact`, and any address in the HTML makes
-  Cloudflare add its email obfuscation script to that page.
+- Pages never show an email address: contact links go to `/contact` (`route('contact')`), and any address in the HTML
+  makes Cloudflare add its email obfuscation script to that page (so form errors give no example address either).
+- `/contact` (`ContactController`, `contact`, in `Region::RESERVED_SLUGS` and the sitemap) is the only form: a reason
+  (`ContactReason`), name, email, an optional place and the message, emailed by `SendContactMessage`
+  (`ContactMessageNotification`, the sender as reply-to, queued as an encrypted job and tried four times over about an
+  hour, so a slow mail service never holds up the visitor) to `CONTACT_MAIL_TO`
+  (`mail.contact_to`, set only in the environment: the address stays out of the repository). The site keeps
+  no copy but the queued job; one that never sends stays in `failed_jobs` (`queue:retry`) until `queue:prune-failed`
+  deletes it after 30 days, as the privacy page says. While
+  that address is blank, or in production while `MAIL_MAILER` is `log` or `array` (which would write messages to the
+  log and call them sent) or is `resend` without a key, the form answers 503 and reports an error. The server sends
+  through Resend (`resend/resend-laravel`, its webhook route switched off in `config/resend.php`) and needs
+  `MAIL_MAILER=resend`, `RESEND_API_KEY` and `MAIL_FROM_ADDRESS`. The email comes from plain views (`mail/contact`, `mail/contact-text`), never markdown, so a
+  visitor's words read as typed and are never formatting or a link. The site still has no sessions, cookies or CSRF
+  token (nothing is signed in to forge): the form page is the same for everyone and cached like any page, a refused
+  message is answered with the form itself as it was typed (422, `no-store`; `$values` and `$formErrors`, never
+  `old()` or `$errors`), and a sent one 303s to `/contact/sent` (noindexed). Robots are kept out by Cloudflare
+  Turnstile (`App\Services\Cloudflare\Turnstile`: a token must be for the `contact` action and a host in
+  `TURNSTILE_HOSTNAMES`, by default `APP_URL`'s; Cloudflare's test secrets skip both), a hidden field and the `contact`
+  rate limiter (6 sent in ten minutes and 20 a day per IP, counted only when a message is accepted, and 30 attempts of
+  any kind in ten minutes). Without both Turnstile keys the check is skipped locally and in tests, but in production
+  every message is refused and an error logged, as are a secret Cloudflare rejects and Cloudflare being out of reach,
+  so a broken check is seen in Rollbar. Rollbar attaches a failed request's form fields to its report, so the
+  `rollbar` channel's `scrub_fields` lists the form's fields: add any new form field there. Turnstile's script loads
+  only on that page, and the privacy page says what it and the form do with a visitor's details.
 - Colours are semantic tokens defined in `resources/css/app.css` (`bg-ground`, `bg-surface`, `text-ink`, `text-muted`,
   `border-line`, `text-accent`, `bg-pill-*`, `bg-warn-*`), each with a dark value under `.dark`. Never use raw
   Tailwind palette classes in views. Dark mode is a class on `<html>` set by the header toggle and remembered in

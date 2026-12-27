@@ -191,6 +191,14 @@ return [
         'url' => env('OVERPASS_URL', 'https://overpass-api.de/api/interpreter'),
     ],
 
+    // Cloudflare Turnstile, the robot check on the contact form. Without both keys the check is skipped.
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        // Where a token may have been solved, comma-separated; the host of APP_URL when blank.
+        'hostnames' => env('TURNSTILE_HOSTNAMES'),
+    ],
+
     // UptimeBovine, told of each scheduled task's runs (`reportToUptimeBovine()` in routes/console.php). The key is set
     // in production only; nothing is reported while it is blank.
     'uptimebovine' => [

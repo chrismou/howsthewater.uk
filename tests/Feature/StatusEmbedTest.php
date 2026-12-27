@@ -250,7 +250,7 @@ it('serves the embed page ahead of region slugs with a live example, links it fr
     $this->get('/embed')
         ->assertOk()
         ->assertSee('Embed a status image on your site')
-        ->assertSee('It never says that water is safe or clean')
+        ->assertSee('an overflow that is not discharging says nothing about runoff')
         ->assertSee(route('spots.status', [$region, $river, $spot]).'?size=strip')
         ->assertSee(route('rivers.status', [$region, $river]));
     $this->get(route('home'))->assertSee(route('embed'));

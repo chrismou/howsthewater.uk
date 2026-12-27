@@ -33,7 +33,7 @@
         <h1 class="font-display mt-1 text-4xl font-semibold tracking-tight">{{ $region ? 'River levels in '.$region->nameInSentence() : 'River levels now' }}</h1>
         <p class="mt-2 max-w-2xl text-ink-2">
             The rivers in {{ $where }} whose gauges read higher than usual, and those rising now. Each river is listed once, at one of its spots, and gauges that have not reported for {{ \App\Data\LevelSummary::STALE_AFTER_HOURS }} hours are left out.
-            A level is not a safety check: open a spot for its overflows, rainfall and any flood warning.
+            Open a spot for its overflows, rainfall and any flood warning.
         </p>
         @if (! $region)
             <p class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
