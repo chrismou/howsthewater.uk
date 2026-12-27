@@ -94,6 +94,12 @@ return [
             // Rollbar otherwise re-enables exception arguments and sends every frame's, which on long rivers (Goole)
             // hold conditions running to megabytes, so encoding the report can exhaust memory before anything is sent.
             'local_vars_dump' => false,
+            // Rollbar attaches a failed request's form fields to its report. This replaces its default list, so those
+            // are repeated, then the contact form's fields: a visitor's message must never reach Rollbar.
+            'scrub_fields' => [
+                'passwd', 'password', 'secret', 'confirm_password', 'password_confirmation', 'auth_token', 'csrf_token', 'access_token',
+                'reason', 'name', 'email', 'about', 'message', 'company_website', 'cf-turnstile-response',
+            ],
         ],
 
         'slack' => [

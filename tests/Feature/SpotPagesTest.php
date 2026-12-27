@@ -477,7 +477,7 @@ it('credits the author and links to the contact page and GitHub issues in the fo
         ->assertSee('href="https://mou.me"', false)
         ->assertSee('Report a mistake')
         ->assertSee('Get in touch')
-        ->assertSee('href="https://mou.me/contact"', false)
+        ->assertSee('href="'.route('contact').'"', false)
         ->assertDontSee('mailto:', false)
         ->assertSee('https://github.com/chrismou/howsthewater.uk/issues');
 });

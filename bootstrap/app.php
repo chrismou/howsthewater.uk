@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // There are no accounts or forms, so pages set no session or CSRF cookies and store nothing about visitors.
+        // There are no accounts, and the contact form answers without a session, so pages set no session or CSRF cookies and store nothing about visitors.
         $middleware->web(remove: [
             EncryptCookies::class,
             AddQueuedCookiesToResponse::class,

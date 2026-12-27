@@ -25,7 +25,7 @@ class FeedController extends Controller
 
         return $this->rss(
             title: "{$spot->name}, {$river->name}",
-            description: "Storm overflows discharging upstream of {$spot->name} and Environment Agency flood warnings, as the monitors report them. Not a statement that the water is safe or clean.",
+            description: "Storm overflows discharging upstream of {$spot->name} and Environment Agency flood warnings, as the monitors report them.",
             link: route('spots.show', [$region, $river, $spot]),
             items: $feed->forSpot($spot),
         );
@@ -39,7 +39,7 @@ class FeedController extends Controller
 
         return $this->rss(
             title: $river->name,
-            description: "Storm overflows discharging on the {$river->name} and its tributaries, and Environment Agency flood warnings, as the monitors report them. Not a statement that the water is safe or clean.",
+            description: "Storm overflows discharging on the {$river->name} and its tributaries, and Environment Agency flood warnings, as the monitors report them.",
             link: route('rivers.show', [$region, $river]),
             items: $feed->forRiver($river),
         );
@@ -51,7 +51,7 @@ class FeedController extends Controller
 
         return $this->rss(
             title: $beach->name,
-            description: "Storm overflows discharging near {$beach->name}, and Environment Agency bathing water samples and pollution risk forecasts, as they are reported. Not a statement that the water is safe or clean.",
+            description: "Storm overflows discharging near {$beach->name}, and Environment Agency bathing water samples and pollution risk forecasts, as they are reported.",
             link: route('beaches.show', [$region, $beach]),
             items: $feed->forBeach($beach),
         );
@@ -63,7 +63,7 @@ class FeedController extends Controller
 
         return $this->rss(
             title: $lake->name,
-            description: "Storm overflows discharging near {$lake->name}, and Environment Agency bathing water samples and pollution risk forecasts for its bathing sites, as they are reported. Not a statement that the water is safe or clean.",
+            description: "Storm overflows discharging near {$lake->name}, and Environment Agency bathing water samples and pollution risk forecasts for its bathing sites, as they are reported.",
             link: route('lakes.show', [$region, $lake]),
             items: $feed->forLake($lake),
         );
@@ -82,7 +82,7 @@ class FeedController extends Controller
 
         return $this->rss(
             title: $name,
-            description: ($monitor->displayName() === null ? "Each spill from {$monitor->companyName()} storm overflow {$monitor->external_id}" : "Each spill from {$name}, {$monitor->companyPhrase()},").' as its monitor reports it starting and stopping. Not a statement that the water is safe or clean.',
+            description: ($monitor->displayName() === null ? "Each spill from {$monitor->companyName()} storm overflow {$monitor->external_id}" : "Each spill from {$name}, {$monitor->companyPhrase()},").' as its monitor reports it starting and stopping.',
             link: route('overflows.show', $monitor),
             items: $feed->forOverflow($monitor),
         );

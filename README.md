@@ -4,8 +4,8 @@
 paddling and fishing spots on rivers in Yorkshire, the Thames Valley, London, the North West, the North East, the Midlands, the East of England, the South West, Wessex, the South East, Scotland and Wales. Pick a spot and it tells you which sewage overflows upstream have
 discharged recently, whether any are discharging now, and what the nearest river gauge is reading.
 
-It reports what the monitors say. It does not say whether the water is safe or clean, and all copy on the site should
-keep that distinction.
+It reports what the monitors say. It does not say whether the water is safe or clean, so copy on the site should
+never claim that it is.
 
 ## What it does
 

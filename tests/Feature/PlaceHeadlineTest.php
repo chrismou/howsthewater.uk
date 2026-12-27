@@ -198,5 +198,5 @@ it('puts the headline facts in bold on the page, with the source and time below'
         ->assertOk()
         ->assertSee('<strong class="font-semibold text-ink">1 overflow upstream is discharging now</strong>', false)
         ->assertSeeText('1 Yorkshire Water monitor upstream, data from')
-        ->assertSeeText('Monitor data is not a safety check.');
+        ->assertSeeText('What this data can miss');
 });

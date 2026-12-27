@@ -63,7 +63,7 @@
             <section class="grid gap-3">
                 <h2 class="font-display text-lg font-semibold text-ink">What it shows, and what it does not</h2>
                 <p>The image repeats what the place's own page says. For a river spot that is every monitored storm overflow upstream, tributaries included; for a beach or lake, every one within 3 km. The page it links to lists each of them.</p>
-                <p>It reports monitors. It never says that water is safe or clean, and you should not present it as if it does: an overflow that is not discharging says nothing about runoff, treated effluent or what was in the water yesterday.</p>
+                <p>It only reports monitors: an overflow that is not discharging says nothing about runoff, treated effluent or what was in the water yesterday.</p>
                 <p>When monitors are offline, or the water company's data is more than 6 hours old, the image says so in grey, never "no spills".</p>
             </section>
 

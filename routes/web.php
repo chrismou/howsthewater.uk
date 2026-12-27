@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\RedirectToCanonicalStatusImage;
 use App\Http\Controllers\BeachController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EmbedController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HomeController;
@@ -39,12 +40,18 @@ Route::middleware($pageCaching)->group(function () {
     Route::view('/privacy', 'privacy')->name('privacy');
     Route::view('/terms', 'terms')->name('terms');
     Route::get('/embed', EmbedController::class)->name('embed');
+    Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+    Route::get('/contact/sent', [ContactController::class, 'sent'])->name('contact.sent');
     Route::get('/spills', [SpillsController::class, 'index'])->name('spills.index');
     Route::get('/levels', [LevelsController::class, 'index'])->name('levels.index');
     Route::get('/swimming', SwimmingController::class)->name('swimming');
     Route::get('/swimming/places.json', [SwimmingController::class, 'places'])->name('swimming.places');
     Route::get('/overflows/{monitor}', [OverflowController::class, 'show'])->name('overflows.show');
 });
+
+// The contact form keeps no session, so it has no CSRF token: there is nothing signed in to forge, and Turnstile and
+// the rate limiter keep robots out.
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
 
 // An overflow's feed sits beside its page, rate limited and cached like the place feeds.
 Route::get('/overflows/{monitor}/feed', [FeedController::class, 'overflow'])->name('overflows.feed')->middleware(['throttle:public', 'cache.headers:public;max_age=300']);

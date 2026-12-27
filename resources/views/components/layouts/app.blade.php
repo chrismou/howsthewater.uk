@@ -241,7 +241,7 @@
                     @endif
                     <li><a href="https://github.com/chrismou/howsthewater.uk/issues" rel="noopener" class="inline-block py-2 hover:underline sm:py-1">Report a mistake</a></li>
                     {{-- No email address on the pages: Cloudflare adds its email obfuscation script to any page that shows one. --}}
-                    <li><a href="https://mou.me/contact" rel="noopener" class="inline-block py-2 hover:underline sm:py-1">Get in touch</a></li>
+                    <li><a href="{{ route('contact') }}" class="inline-block py-2 hover:underline sm:py-1">Get in touch</a></li>
                 </ul>
             </div>
         </nav>

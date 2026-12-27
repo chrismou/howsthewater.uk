@@ -25,7 +25,7 @@
         <x-breadcrumbs :items="$breadcrumbs" />
         <h1 class="font-display mt-1 text-4xl font-semibold tracking-tight">Swimming spots near you</h1>
         <p class="mt-2 text-ink-2">
-            {{ $placeCounts }} in England, Scotland and Wales, with what the storm overflow monitors report upstream or nearby right now. It never says whether the water is safe: open a place for its levels, rainfall and bathing water results before you go.
+            {{ $placeCounts }} in England, Scotland and Wales, with what the storm overflow monitors report upstream or nearby right now. Open a place for its levels, rainfall and bathing water results before you go.
         </p>
     </div>
 

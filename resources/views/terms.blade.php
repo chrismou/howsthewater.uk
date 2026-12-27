@@ -52,7 +52,7 @@
             <section class="grid gap-3">
                 <h2 class="font-display text-lg font-semibold text-ink">Fair use</h2>
                 <p>Search, the RSS feeds and the API are rate limited per IP address. Please do not scrape the site heavily or try to get around the limits. Access can be blocked for clients that harm the service for
-                    others. If you want a copy of the data, <a href="https://mou.me/contact" rel="noopener" class="text-accent hover:underline">get in touch</a> and we can sort something out.
+                    others. If you want a copy of the data, <a href="{{ route('contact') }}" class="text-accent hover:underline">get in touch</a> and we can sort something out.
                 </p>
             </section>
 
