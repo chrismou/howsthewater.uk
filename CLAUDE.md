@@ -737,11 +737,15 @@ replacing the local database with a copy of live rather than backfilling.
   makes Cloudflare add its email obfuscation script to that page (so form errors give no example address either).
 - `/contact` (`ContactController`, `contact`, in `Region::RESERVED_SLUGS` and the sitemap) is the only form: a reason
   (`ContactReason`), name, email, an optional place and the message, emailed by `SendContactMessage`
-  (`ContactMessageNotification`, the sender as reply-to, sent at once so a failure shows) to `CONTACT_MAIL_TO`
-  (`mail.contact_to`, set only in the environment: the address stays out of the repository). Nothing is stored. While
+  (`ContactMessageNotification`, the sender as reply-to, queued as an encrypted job and tried four times over about an
+  hour, so a slow mail service never holds up the visitor) to `CONTACT_MAIL_TO`
+  (`mail.contact_to`, set only in the environment: the address stays out of the repository). The site keeps
+  no copy but the queued job; one that never sends stays in `failed_jobs` (`queue:retry`) until `queue:prune-failed`
+  deletes it after 30 days, as the privacy page says. While
   that address is blank, or in production while `MAIL_MAILER` is `log` or `array` (which would write messages to the
-  log and call them sent), the form answers 503 and reports an error; the server needs a real mailer and
-  `MAIL_FROM_ADDRESS`. The email comes from plain views (`mail/contact`, `mail/contact-text`), never markdown, so a
+  log and call them sent) or is `resend` without a key, the form answers 503 and reports an error. The server sends
+  through Resend (`resend/resend-laravel`, its webhook route switched off in `config/resend.php`) and needs
+  `MAIL_MAILER=resend`, `RESEND_API_KEY` and `MAIL_FROM_ADDRESS`. The email comes from plain views (`mail/contact`, `mail/contact-text`), never markdown, so a
   visitor's words read as typed and are never formatting or a link. The site still has no sessions, cookies or CSRF
   token (nothing is signed in to forge): the form page is the same for everyone and cached like any page, a refused
   message is answered with the form itself as it was typed (422, `no-store`; `$values` and `$formErrors`, never

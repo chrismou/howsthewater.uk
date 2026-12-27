@@ -16,7 +16,7 @@ use Throwable;
 
 /**
  * The contact form: a reason from a fixed list, name, email, an optional place it is about and the message, checked
- * by Cloudflare Turnstile and emailed to the site's contact address. Nothing is stored, and the site keeps no
+ * by Cloudflare Turnstile and emailed to the site's contact address from the queue. The site keeps no
  * sessions, so the form page is the same for everyone (and cached like any page) and a refused message is answered
  * with the form itself, filled in as it was sent, rather than a redirect.
  */

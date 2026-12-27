@@ -30,7 +30,7 @@ return [
     // date whenever that page's content changes.
     'pages_updated' => [
         'about' => '2026-12-27',
-        'privacy' => '2026-12-18',
+        'privacy' => '2026-12-27',
         'terms' => '2026-10-25',
         'embed' => '2026-12-27',
     ],

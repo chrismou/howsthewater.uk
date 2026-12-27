@@ -6,9 +6,12 @@ use App\Models\Region;
 use App\Notifications\ContactMessageNotification;
 use App\Services\Cloudflare\Turnstile;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
     config(['mail.contact_to' => 'inbox@example.test', 'services.turnstile.site_key' => null, 'services.turnstile.secret_key' => null]);
@@ -132,6 +135,26 @@ it('drops a message that fills the hidden field as if it had been sent', functio
     Notification::assertNothingSent();
 });
 
+it('queues the email with the visitor\'s details encrypted, and the queue worker sends it', function () {
+    Notification::swap(new ChannelManager(app()));
+    config(['queue.default' => 'database']);
+
+    $this->post(route('contact.store'), contactMessage())->assertRedirect(route('contact.sent'));
+
+    $sentEmails = app('mailer')->getSymfonyTransport()->messages();
+    $payload = DB::table('jobs')->sole()->payload;
+
+    expect($sentEmails)->toBeEmpty()
+        ->and($payload)->not->toContain('Sam Swimmer')->not->toContain('sam@example.test')->not->toContain('The gauge on this page')->not->toContain('inbox@example.test')
+        ->and(json_decode($payload, true)['maxTries'])->toBe(4);
+
+    $this->artisan('queue:work', ['--once' => true, '--tries' => 1])->assertSuccessful();
+
+    expect($sentEmails)->toHaveCount(1)
+        ->and($sentEmails->first()->toString())->toContain('To: inbox@example.test')->toContain('Reply-To: Sam Swimmer <sam@example.test>')->toContain('The gauge on this page looks wrong today.');
+    $this->assertDatabaseCount('jobs', 0);
+});
+
 it('says so and reports it when the message cannot be sent', function () {
     config(['mail.contact_to' => null]);
 
@@ -142,14 +165,22 @@ it('says so and reports it when the message cannot be sent', function () {
     Notification::assertNothingSent();
 });
 
-it('refuses to send in production through a mailer that only logs or drops messages', function () {
+it('refuses to send in production through a mailer that cannot send', function (string $mailer) {
     app()->detectEnvironment(fn () => 'production');
-    config(['mail.default' => 'log', 'services.turnstile.site_key' => 'site-key', 'services.turnstile.secret_key' => 'secret-key', 'app.url' => 'https://howsthewater.test']);
+    config(['mail.default' => $mailer, 'resend.api_key' => null, 'services.turnstile.site_key' => 'site-key', 'services.turnstile.secret_key' => 'secret-key', 'app.url' => 'https://howsthewater.test']);
     Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => true, 'action' => 'contact', 'hostname' => 'howsthewater.test'])]);
 
     $this->post(route('contact.store'), contactMessage([Turnstile::FIELD => 'a-token']))->assertStatus(503)->assertSee('Your message could not be sent just now.');
 
     Notification::assertNothingSent();
+})->with([
+    'one that only writes to the log' => ['log'],
+    'one that drops messages' => ['array'],
+    'Resend without its key' => ['resend'],
+]);
+
+it('leaves the Resend package\'s webhook route off', function () {
+    expect(Route::has('resend.webhook'))->toBeFalse();
 });
 
 it('refuses every message in production while a Turnstile key is missing, and says so in the log', function (?string $siteKey, ?string $secretKey) {
