@@ -363,7 +363,8 @@ disclaiming it: the home page, `/about` and `/terms` say so once each, so never 
   form by its own (`contact`).
 - Listings read `RegionSummary` (plain-value `RiverSummary` and `SpotSummary` objects) from `RegionSummaries`. Ingest and
   positioning commands never rebuild caches themselves: they mark the regions they touched with `ChangedRegions`, and
-  `regions:refresh` (scheduled last, every 15 minutes, `--all` on deploy, which never runs `cache:clear`) rewrites those regions' spot, beach and lake
+  `regions:refresh` (every 15 minutes, after the ingests, each of which has its own minute in `routes/console.php` so
+  a slow one never makes the next start late; `--all` on deploy, which never runs `cache:clear`) rewrites those regions' spot, beach and lake
   conditions, summaries and the menus in place, so visitors never hit a cold cache. The region page, live bar and API region endpoint never
   unserialise full conditions. Add listing facts to `SpotSummary::fromConditions()`. A place or region that fails
   is reported and skipped and its region marked again, while the run still succeeds (so one place never aborts a
