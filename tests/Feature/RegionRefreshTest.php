@@ -8,6 +8,8 @@ use App\Models\River;
 use App\Models\SpillEvent;
 use App\Models\Spot;
 use App\Actions\Ingest\RefreshRegions;
+use Cron\CronExpression;
+use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use App\Services\Conditions\AnnualReturnTotals;
 use App\Services\Conditions\ChangedRegions;
@@ -123,6 +125,23 @@ it('runs the refresh after every ingest, with overlap locks that cannot outlive 
     expect($events->last()->command)->toContain('regions:refresh')
         ->and($events->filter->withoutOverlapping)->each(fn ($event) => $event->expiresAt->toBeLessThanOrEqual(60))
         ->and($events->filter->withoutOverlapping->count())->toBe(9);
+});
+
+it('gives each quarter-hourly task its own minute, so none starts late behind another, with the refresh last', function () {
+    $events = collect(app(Schedule::class)->events());
+    $minutesPastTheHour = fn (Event $event) => collect(range(0, 59))
+        ->filter(fn (int $minute) => (new CronExpression($event->getExpression()))->isDue(sprintf('2026-06-01 12:%02d:00', $minute)))
+        ->values()
+        ->all();
+
+    $quarterHourly = $events
+        ->filter(fn (Event $event) => count($minutesPastTheHour($event)) === 4)
+        ->mapWithKeys(fn (Event $event) => [(string) str($event->command)->afterLast(' ') => $minutesPastTheHour($event)[0]])
+        ->sort();
+
+    expect($quarterHourly)->toHaveCount(5)
+        ->and($quarterHourly->unique())->toHaveCount(5)
+        ->and($quarterHourly->keys()->last())->toBe('regions:refresh');
 });
 
 it('makes the river and region comparisons work out again when the overflows a region shows change', function () {
